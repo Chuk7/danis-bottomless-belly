@@ -84,7 +84,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <p class="ed">Dani's Bottomless Belly edition</p>
     <p>Dani and the Abuj Connect crew don chop. Dem go still chop again. Pick your person, catch the jollof, puff-puff and banga before the belly meter empty, and dodge the slippers.</p>
     <div class="row"><button class="btn" id="play">Pick who go chop</button><button class="btn alt" id="lbBtn">Leaderboard</button></div>
-    <div class="how"><span>Drag, tap or use ← → (A / D) to move</span><span>Golden party pot starts Owambe Mode · P pauses</span></div>
+    <div class="how"><span>Drag, tap or use ← → (A / D) to move</span><span>Golden party pot starts Owambe Mode · P pauses</span><span style="opacity:.7">We count anonymous play stats: device, browser and country.</span></div>
   </div>
   <div class="ov" id="pick" hidden>
     <h2>Who dey chop?</h2>
@@ -580,8 +580,20 @@ function submit(){const r={name:pname(),score,eaten,avatar:A.id,avatarName:A.nam
   else if(db&&lbState==='online'){$('saveMsg').textContent='Saving your score...';db.collection('scores').add(r).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.'}).catch(e=>{$('saveMsg').textContent=e&&e.code==='quota_exceeded'?'The leaderboard is full. Score kept on this device.':'Could not save online. Score kept on this device.'})}
   else $('saveMsg').textContent='Score saved on this device.';renderLB()}
 renderLB();
+const TZC={'Africa/Lagos':'Nigeria','Africa/Accra':'Ghana','Africa/Abidjan':'Côte d\'Ivoire','Africa/Johannesburg':'South Africa','Africa/Nairobi':'Kenya','Africa/Cairo':'Egypt','Africa/Douala':'Cameroon',
+  'Europe/London':'United Kingdom','Europe/Dublin':'Ireland','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Amsterdam':'Netherlands','Europe/Madrid':'Spain','Europe/Rome':'Italy',
+  'Asia/Dubai':'UAE','Asia/Qatar':'Qatar','Asia/Riyadh':'Saudi Arabia','Asia/Kolkata':'India','Asia/Shanghai':'China','Australia/Sydney':'Australia','Australia/Melbourne':'Australia',
+  'America/Toronto':'Canada','America/Vancouver':'Canada','America/Edmonton':'Canada','America/Winnipeg':'Canada','America/Halifax':'Canada','America/New_York':'United States','America/Chicago':'United States','America/Denver':'United States','America/Los_Angeles':'United States','America/Phoenix':'United States','America/Detroit':'United States','America/Sao_Paulo':'Brazil'};
+function envInfo(){const ua=navigator.userAgent||'',tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
+  const browser=/WhatsApp/i.test(ua)?'WhatsApp':/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV/i.test(ua)?'Facebook':/SamsungBrowser/i.test(ua)?'Samsung Internet':/OPR|Opera/i.test(ua)?'Opera':/Edg\//i.test(ua)?'Edge':/Firefox|FxiOS/i.test(ua)?'Firefox':/CriOS|Chrome/i.test(ua)?'Chrome':/Safari/i.test(ua)?'Safari':'Other';
+  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),os=/Android/i.test(ua)?'Android':/iPhone|iPod/.test(ua)||ipad?'iOS':/Windows/i.test(ua)?'Windows':/Mac OS X/i.test(ua)?'macOS':/CrOS/.test(ua)?'ChromeOS':/Linux/i.test(ua)?'Linux':'Other';
+  const coarse=matchMedia('(pointer:coarse)').matches,mn=Math.min(screen.width,screen.height),device=ipad||(coarse&&mn>=600)?'tablet':coarse?'phone':'computer';
+  const m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/),model=m&&m[1]!=='K'?m[1].slice(0,30):ipad?'iPad':/iPhone/.test(ua)?'iPhone':'';
+  let ref='';try{ref=new URLSearchParams(location.search).get('from')||(document.referrer?new URL(document.referrer).hostname:'')}catch(e){}
+  return{device,browser,os,model,tz,country:TZC[tz]||(tz?tz.split('/').pop().replace(/_/g,' '):''),lang:(navigator.language||'').slice(0,12),screen:`${screen.width}x${screen.height}`,ref:ref.slice(0,40)}}
 function logPlay(why){if(!supaOn())return;let pid='';try{pid=localStorage.getItem('dbl-pid')||'';if(!pid){pid=Math.random().toString(36).slice(2,12);localStorage.setItem('dbl-pid',pid)}}catch(e){}
-  supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat,device:matchMedia('(pointer:coarse)').matches?'phone':'computer',at:Date.now()})}).catch(()=>{})}
+  const base={player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat},env=envInfo(),post=b=>supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...b,at:Date.now()})});
+  post({...base,...env}).catch(()=>post({...base,device:env.device}).catch(()=>{}))}
 function supaLoad(){return Promise.all([supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=score.desc&limit=10'),supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=at.desc&limit=300')])
   .then(([a,b])=>{top=a;recent=b;lbState='online';renderLB()}).catch(()=>{if(lbState!=='online'){lbState='local';renderLB()}})}
 if(supaOn()){lbState='loading';renderLB();supaLoad();setInterval(()=>{if(st!=='play')supaLoad()},30000)}

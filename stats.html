@@ -56,6 +56,9 @@ a{color:var(--bar)}
   <div class="card"><h2>Rounds played per day</h2><div class="cols" id="daily"></div><div class="xl" id="dailyX"></div></div>
   <div class="grid2">
     <div class="card"><h2>Most picked guests</h2><div id="chars"></div></div>
+    <div class="card"><h2>Where players are</h2><div id="countries"></div><p class="msg" style="font-size:13px">Country is worked out from the phone's time zone, so it's approximate.</p></div>
+    <div class="card"><h2>Devices</h2><div id="devices"></div><h2 style="margin-top:16px">Browsers and apps</h2><div id="browsers"></div><h2 style="margin-top:16px">Operating systems</h2><div id="oses"></div></div>
+    <div class="card"><h2>Phone models</h2><div id="models"></div><h2 style="margin-top:16px">Where they came from</h2><div id="refs"></div></div>
     <div class="card"><h2>Furthest round reached</h2><div id="rounds"></div><h2 style="margin-top:16px">How rounds ended</h2><div id="ends"></div></div>
   </div>
   <div class="card"><h2>Most active players</h2><table><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Best score</th><th class="n">Plates</th><th>Favourite guest</th></tr></thead><tbody id="players"></tbody></table></div>
@@ -67,7 +70,7 @@ const $=id=>document.getElementById(id),tip=$('tip');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let all=[];
 async function load(){const out=[];for(let off=0;off<20000;off+=1000){
-  const r=await fetch(`${SUPA.url}/rest/v1/plays?select=player,name,avatar_name,score,eaten,round,secs,ended_by,device,at&order=at.desc&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});
+  const r=await fetch(`${SUPA.url}/rest/v1/plays?select=*&order=at.desc&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});
   if(!r.ok)throw new Error(r.status);const a=await r.json();out.push(...a);if(a.length<1000)break}return out}
 const tipOn=(el,txt)=>{el.addEventListener('mousemove',e=>{tip.textContent=txt;tip.style.display='block';tip.style.left=Math.min(innerWidth-180,e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});el.addEventListener('mouseleave',()=>tip.style.display='none')};
 function hbars(el,pairs){el.textContent='';const mx=Math.max(1,...pairs.map(p=>p[1]));
@@ -86,6 +89,10 @@ function render(){const days=+$('range').value,now=Date.now(),from=days?Date.par
   list.forEach(([d,v],i)=>{const c=document.createElement('div');c.className='c';c.innerHTML=`<i style="height:${v/mx*100}%"></i>`;tipOn(c,`${new Date(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}: ${v} round${v===1?'':'s'}`);$('daily').append(c);
     const x=document.createElement('span');x.textContent=(i===0||i===list.length-1||list.length<=10||i%Math.ceil(list.length/6)===0)?d.slice(5):'';$('dailyX').append(x)});
   hbars($('chars'),count(rows,r=>r.avatar_name).slice(0,12));
+  hbars($('countries'),count(rows,r=>r.country||null).slice(0,10));
+  hbars($('devices'),count(rows,r=>r.device?r.device[0].toUpperCase()+r.device.slice(1):null));
+  hbars($('browsers'),count(rows,r=>r.browser||null).slice(0,8));hbars($('oses'),count(rows,r=>r.os||null));
+  hbars($('models'),count(rows,r=>r.model||null).slice(0,8));hbars($('refs'),count(rows,r=>r.ref||(r.browser?'Direct link':null)).slice(0,8));
   hbars($('rounds'),[1,2,3].map(n=>[['Small chops','Main course','Late-night suya'][n-1],rows.filter(r=>r.round===n).length]));
   hbars($('ends'),count(rows,r=>({hungry:'Belly went empty',junk:'Too much junk'})[r.ended_by]||r.ended_by));
   const pm=new Map();for(const r of rows){const k=r.player||r.name;const p=pm.get(k)||{name:r.name,n:0,best:0,plates:0,av:new Map()};p.n++;p.best=Math.max(p.best,r.score);p.plates+=r.eaten||0;p.av.set(r.avatar_name,(p.av.get(r.avatar_name)||0)+1);pm.set(k,p)}
