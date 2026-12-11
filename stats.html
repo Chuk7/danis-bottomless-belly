@@ -108,7 +108,7 @@ function render(){const days=+$('range').value,now=Date.now(),from=days?Date.par
    const shares=ev.filter(e=>e.kind==='share').length,sOpen=new Set(ev.filter(e=>e.kind==='open'&&e.ref==='share').map(e=>e.player)),sPlay=new Set(rows.filter(r=>r.ref==='share').map(r=>r.player));
    hbars($('share'),[['Share button taps',shares],['Visitors from shared links',sOpen.size],['…who then played',sPlay.size]])}
   {const pm=new Map();for(const r of rows)if(r.perk){const p=pm.get(r.perk)||[0,0];p[0]+=r.score;p[1]++;pm.set(r.perk,p)}
-   const PN={owambe:'Owambe queen',cane:'Walking stick',sleeves:'Big sleeves',gele:'Gele respect',shades:'Sharp eyes',sweet:'Slow burner',combo:'Combo king',speed:'Quick legs',lucky:'Lucky guest'};
+   const PN={owambe:'Owambe queen',cane:'Walking stick',sleeves:'Big sleeves',gele:'Gele respect',shades:'Sharp eyes',sweet:'Slow burner',combo:'Combo king',speed:'Quick legs',lucky:'Lucky guest',elder:'Respect your elders',dj:"DJ's favourite",magnet:'Food magnet',sweettooth:'Sweet tooth',heavy:'Big appetite',mc:'On the mic',boss:'Party planner',spicy:'Pepper lover',cool:'Cooler keeper',exact:'Exact catch',heart:'Big heart',growth:'Growth spurt',rainbow:'Rainbow vibes',glam:'Money magnet',swallow:'Swallow master',helper:'Popular guest',thirsty:'Zobo lover',heal:'Second wind'};
    hbars($('perks'),[...pm].map(([k,[sum,n]])=>[PN[k]||k,Math.round(sum/n)]).sort((a,b)=>b[1]-a[1]),'avg score');
    hbars($('killers'),count(rows,r=>r.killer?r.killer+' '+({'🩴':'Slipper','🧦':'Sock','⏰':'Alarm clock','📱':'Phone','🔑':'Keys','🧽':'Sponge'}[r.killer]||''):null))}
   $('tiles').innerHTML=tiles.map(([v,l])=>`<div class="tile"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
