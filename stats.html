@@ -135,7 +135,7 @@ function suspicious(rows,from){
   const byP=new Map();for(const r of asc){const k=r.player||r.name;if(!byP.has(k))byP.set(k,[]);byP.get(k).push(r)}
   for(const list of byP.values()){let bestSoFar=0,quick=[];list.forEach((r,i)=>{
       if(r.device==='bot'||(r.os==='Linux'&&r.device&&r.device!=='computer'))add(r,'bot');
-      if(med&&r.secs>=30&&r.score>=20000&&r.score/r.secs>med*2.5)add(r,'pps');
+      if(med&&r.secs>=30&&r.score>=20000&&r.score/r.secs>med*5)add(r,"pps");
       if(r.secs>=240&&r.ended_by==='hungry')add(r,'surv');
       if(bestSoFar>0&&r.score>=30000&&r.score>bestSoFar*2)add(r,'jump');
       if(i<3&&top10.includes(r))add(r,'newrec');
