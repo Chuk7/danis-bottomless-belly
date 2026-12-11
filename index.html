@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Dani's Bottomless Belly</title>
+<title>Fufu Hero: Dani's Bottomless Belly</title>
 <meta name="claude:search" content="A small arcade browser game where Dani, a girl with a bottomless appetite, or one of her party guests, slides left and right to catch falling Nigerian food like jollof, puff-puff, suya, starch and banga, and bole and fish, while dodging slippers and socks. Players pick an Abuj Connect member in traditional attire, enter a name and post scores to a shared leaderboard. Build combos, keep her belly meter full and grab the golden party pot for Owambe Mode. Bright owambe party look with a canopy and wax-print cloth, playable with arrow keys or by dragging on a phone. A catch-the-falling-objects game with Pidgin English jokes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg) repeating-conic-gradient(from 0deg,#0000 0 25%,light-dark(#ffffff55,#ffffff08) 0 50%) 0 0/36px 36px;color:var(--ink);font:16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center}
 header{width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;height:56px}
 h1{font-size:20px;margin:0;line-height:1.05;font-weight:700}
-h1 span{color:var(--red)}
+h1 span{color:var(--red)}h1 small{display:block;font-size:12px;font-weight:600;opacity:.75}
 .hb{display:flex;gap:8px;align-items:center}
 .best{font-size:14px;opacity:.85;white-space:nowrap}
 .icon{min-width:44px;padding:0 8px;height:44px;border-radius:14px;border:0;background:var(--panel);color:var(--ink);font:700 15px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 #0002}
@@ -35,6 +35,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov h2{font-size:clamp(34px,9vw,48px);line-height:1.02;margin:0;text-wrap:balance}
 .ov h2 em{font-style:normal;color:var(--red)}
 .ov p{margin:0;max-width:34ch;font-size:17px;text-wrap:balance}
+.ed{font-weight:700;color:var(--red);margin-top:-4px!important}
 .plate{font-size:64px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
 @media(prefers-reduced-motion:reduce){.plate{animation:none}}
@@ -69,7 +70,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </head>
 <body>
 <header>
-  <h1>Dani's <span>Bottomless</span> Belly</h1>
+  <h1>Fufu <span>Hero</span><small>Dani's Bottomless Belly</small></h1>
   <div class="hb"><span class="best" id="bestTop">Best 0</span>
   <button class="icon" id="musicBtn" aria-label="Music on">♫</button>
   <button class="icon" id="mute" aria-label="Sound effects on">FX</button>
@@ -79,7 +80,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <canvas id="cv"></canvas>
   <div class="ov" id="title">
     <canvas class="plate" id="plate" width="96" height="96" style="position:static;width:80px;height:80px"></canvas>
-    <h2>Dani's <em>Bottomless</em> Belly</h2>
+    <h2>Fufu <em>Hero</em></h2>
+    <p class="ed">Dani's Bottomless Belly edition</p>
     <p>Dani and the Abuj Connect crew don chop. Dem go still chop again. Pick your person, catch the jollof, puff-puff and banga before the belly meter empty, and dodge the slippers.</p>
     <div class="row"><button class="btn" id="play">Pick who go chop</button><button class="btn alt" id="lbBtn">Leaderboard</button></div>
     <div class="how"><span>Drag, tap or use ← → (A / D) to move</span><span>Golden party pot starts Owambe Mode · P pauses</span></div>
@@ -149,6 +151,8 @@ const DRAW={
  zobo(d){X.fillStyle='#dfe9ee';X.beginPath();X.moveTo(-d*.22,-d*.35);X.lineTo(d*.22,-d*.35);X.lineTo(d*.17,d*.4);X.lineTo(-d*.17,d*.4);X.closePath();X.fill();
   X.fillStyle='#8a0f2e';X.beginPath();X.moveTo(-d*.2,-d*.2);X.lineTo(d*.2,-d*.2);X.lineTo(d*.16,d*.36);X.lineTo(-d*.16,d*.36);X.closePath();X.fill();E(-d*.07,d*.05,d*.03,d*.12,0,'#c42a55');
   X.strokeStyle='#3fa34d';X.lineWidth=d*.04;X.beginPath();X.moveTo(d*.06,-d*.45);X.lineTo(-d*.02,d*.1);X.stroke()},
+ fufu(d){E(0,d*.2,d*.46,d*.15,0,'#f4f1ea');E(0,d*.18,d*.38,d*.1,0,'#ddd6c8');E(-d*.12,d*.02,d*.2,d*.17,0,'#f6efd8');E(d*.12,d*.04,d*.18,d*.15,0,'#efe6c8');E(-d*.16,-d*.04,d*.06,d*.04,0,'#ffffff');
+  E(d*.3,d*.12,d*.16,d*.08,0,'#2f6b2a');C(d*.26,d*.1,d*.035,'#e2531d');C(d*.34,d*.12,d*.03,'#7a3a12')},
  banga(d){E(-d*.05,d*.16,d*.38,d*.16,0,'#5a3a22');E(-d*.05,d*.08,d*.32,d*.1,0,'#a8341a');C(-d*.15,d*.07,d*.04,'#3fa34d');C(d*.05,d*.1,d*.035,'#6b2a12');
   C(d*.22,-d*.12,d*.2,'#f3e49a');C(d*.17,-d*.18,d*.08,'#fff6c8')},
  bole(d){X.save();X.rotate(-.3);E(-d*.05,-d*.08,d*.38,d*.11,0,'#3d2a12');E(-d*.05,-d*.09,d*.32,d*.07,0,'#e9a53a');for(let i=-2;i<=2;i++)C(i*d*.12,-d*.1,d*.025,'#6b3a12');X.restore();
@@ -158,15 +162,15 @@ const DRAW={
   X.beginPath();X.moveTo(-d*.4,-d*.16);X.quadraticCurveTo(-d*.46,d*.42,0,d*.42);X.quadraticCurveTo(d*.46,d*.42,d*.4,-d*.16);X.closePath();X.fill();
   E(-d*.46,d*.02,d*.07,d*.05,0,'#b8860b');E(d*.46,d*.02,d*.07,d*.05,0,'#b8860b');E(-d*.14,d*.08,d*.05,d*.14,.2,'#fff5c0')}
 };
-const FOOD=[['jollof','Jollof',15],['puff','Puff-puff',10],['suya','Suya',15],['dodo','Dodo',10],['meatpie','Meat pie',10],['chinchin','Chin chin',5],['zobo','Zobo',5],['banga','Starch & banga',20],['bole','Bole & fish',20]];
+const FOOD=[['fufu','Fufu & egusi',25],['jollof','Jollof',15],['puff','Puff-puff',10],['suya','Suya',15],['dodo','Dodo',10],['meatpie','Meat pie',10],['chinchin','Chin chin',5],['zobo','Zobo',5],['banga','Starch & banga',20],['bole','Bole & fish',20]];
 const ROUNDS=[{n:'Round 1: Small chops',sub:'Puff-puff, meat pie, chin chin',at:0,f:['puff','meatpie','chinchin','zobo','dodo','puff']},
-  {n:'Round 2: Main course',sub:'Jollof, starch & banga, bole',at:40,f:['jollof','banga','bole','dodo','jollof','meatpie']},
-  {n:'Round 3: Late-night suya',sub:'The party never end!',at:90,f:['suya','suya','puff','zobo','bole','jollof']}];
+  {n:'Round 2: Main course',sub:'Jollof, starch & banga, bole',at:40,f:['jollof','banga','bole','dodo','jollof','meatpie','fufu','fufu']},
+  {n:'Round 3: Late-night suya',sub:'The party never end!',at:90,f:['suya','suya','puff','zobo','bole','jollof','fufu']}];
 const SPRAY=['Spray me, spray me!','Money and food? Na double blessing!','Dollar no reach, naira dey!','Owambe money na my portion!'];
 const JUNK=['🩴','🧦','⏰','📱','🔑','🧽'];
 const YUM=['Ehen!','Sweet die!','Correct!','Mmm!','Na so!'];
 const QUIPS=['Na only small I chop.','Abeg add more!','Warri no dey carry last!','This belly no get bottom.','Who get small chops?','Bring the starch!','Mama put, add meat!','Owambe na for chop!','I fit chop am again.','Is that all?','My belly get extension.','Na appetizer be this.','I no dey chop, I dey taste.','Calories? I no know am.','Tell the caterer I dey here!','Pack am for me, I go chop am for road.','Doctor say make I eat well. I dey obey.','E remain one more plate.','This one na warm-up.','Jollof wey sweet like this? God abeg!','Dem no invite me to chop small.','My stomach get Wi-Fi, e dey download food.','Diet na tomorrow tomorrow.','If e fall, e don enter.','My hands dey quick pass waiter.','Food no dey waste for my side.','Who dey count? Not me!','I dey chop for the whole family.','Abeg no tell my mama.','Na why I come owambe.'];
-const FQ={jollof:['Party jollof no get competition!','Na jollof I come for!'],suya:['Suya with pepper, my God!','Mallam, add more yaji!'],puff:['Puff-puff na my love language.','Puff-puff, enter my life!'],dodo:['Dodo! Sweet like my mood.','Na dodo dey make me smile.'],meatpie:['Meat pie, where the meat?','Flaky like my excuses.'],chinchin:['Chin chin crunch!','Chin chin for road!'],zobo:['Zobo, wash am down!','Cold zobo, pure joy!'],banga:['Starch and banga, na correct food!','This banga dey sweet o!'],bole:['Bole and fish, Port Harcourt style!','Bole hot, I no send!']};
+const FQ={jollof:['Party jollof no get competition!','Na jollof I come for!'],suya:['Suya with pepper, my God!','Mallam, add more yaji!'],puff:['Puff-puff na my love language.','Puff-puff, enter my life!'],dodo:['Dodo! Sweet like my mood.','Na dodo dey make me smile.'],meatpie:['Meat pie, where the meat?','Flaky like my excuses.'],chinchin:['Chin chin crunch!','Chin chin for road!'],zobo:['Zobo, wash am down!','Cold zobo, pure joy!'],fufu:['Fufu Hero don land!','Swallow na my superpower!','Fufu and egusi? I dey my element!'],banga:['Starch and banga, na correct food!','This banga dey sweet o!'],bole:['Bole and fish, Port Harcourt style!','Bole hot, I no send!']};
 const BAD=['Na slipper be dis?!','Haba!','Who throw sock?!','No be food!'];
 const SP={};
 function buildSprites(size){for(const k in DRAW){const c=document.createElement('canvas');c.width=c.height=Math.ceil(size*dpr);X=c.getContext('2d');X.setTransform(dpr,0,0,dpr,size/2*dpr,size/2*dpr);DRAW[k](size*.92);SP[k]=c}
@@ -249,8 +253,8 @@ function shareCard(){const c=document.createElement('canvas');c.width=1080;c.hei
   const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,'#ffb27a');gr.addColorStop(1,'#ffe8b0');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
   for(let x=0,i=0;x<1080;x+=60,i++){g.fillStyle=i%2?'#ffd23f':'#fff';g.fillRect(x,0,60,30);g.beginPath();g.arc(x+30,30,30,0,Math.PI);g.fill()}
   g.fillStyle='#008751';g.fillRect(0,1090,1080,260);for(let y=1120,r=0;y<1380;y+=70,r++)for(let x=(r%2)*35;x<1120;x+=70){g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,22,0,7);g.fill();g.fillStyle='#e2531d';g.beginPath();g.arc(x,y,14,0,7);g.fill()}
-  g.textAlign='center';g.fillStyle='#3a1a12';g.font='700 64px Fredoka, sans-serif';g.fillText("Dani's Bottomless Belly",540,140);
-  g.font='600 34px Fredoka, sans-serif';g.fillStyle='#7a3a22';g.fillText('Abuj Connect owambe edition',540,190);
+  g.textAlign='center';g.fillStyle='#3a1a12';g.font='700 64px Fredoka, sans-serif';g.fillText('Fufu Hero',540,130);
+  g.font='600 34px Fredoka, sans-serif';g.fillStyle='#7a3a22';g.fillText("Dani's Bottomless Belly · Abuj Connect edition",540,185);
   drawChar(g,A,310,1090,740,3.1,{eyes:'happy',mo:.5,arms:-1,hat});
   g.textAlign='left';g.fillStyle='#3a1a12';g.font='700 56px Fredoka, sans-serif';g.fillText(pname(),600,420);
   g.font='600 30px Fredoka, sans-serif';g.fillStyle='#7a3a22';g.fillText('as '+A.name,600,465);
@@ -265,7 +269,7 @@ $('dlBtn').onclick=async()=>{if(!cardBlob)return;const fn='dani-bottomless-belly
   else{const a=document.createElement('a');a.href=$('shareImg').src;a.download=fn;document.body.appendChild(a);a.click();a.remove()}};
 $('shareBtn').onclick=()=>{const c=shareCard(),url=c.toDataURL('image/png');$('shareImg').src=url;
   c.toBlob(bl=>{cardBlob=bl;const f=bl&&new File([bl],'dani-bottomless-belly.png',{type:'image/png'});
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Dani's Bottomless Belly",text:`${pname()} chopped ${eaten} plates for ${score} points!`}).catch(()=>{});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Fufu Hero",text:`${pname()} chopped ${eaten} plates for ${score} points!`}).catch(()=>{});
     $('over').hidden=true;$('shareOv').hidden=false})};
 $('shareBack').onclick=()=>{$('shareOv').hidden=true;$('over').hidden=false};
 $('pauseBtn').onclick=()=>pause(st==='play');

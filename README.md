@@ -1,4 +1,4 @@
-# Dani's Bottomless Belly
+# Fufu Hero: Dani's Bottomless Belly edition
 
 An owambe food-catching game for Abuj Connect. Pick a guest, catch the jollof, dodge the slippers.
 
