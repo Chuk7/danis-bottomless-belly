@@ -39,6 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--grid)}
 th{color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right}
+.chip{display:inline-block;font-size:12px;background:#ffe3ea;color:#8a1f3f;border-radius:999px;padding:2px 8px;margin:1px 0;white-space:nowrap}
 .msg{color:var(--muted)}
 a{color:var(--bar)}
 </style>
@@ -67,6 +68,12 @@ a{color:var(--bar)}
     <div class="card"><h2>Sharing</h2><div id="share"></div></div>
     <div class="card"><h2>Average score by signature move</h2><div id="perks"></div><h2 style="margin-top:16px">Junk that ended the game</h2><div id="killers"></div></div>
   </div>
+  <div class="card"><h2>🤖 Suspicious play</h2><p class="msg" style="font-size:13px;margin:0 0 10px">Signs, not proof. A round with several signs is worth a closer look. Rounds flagged by the first sign get the 🤖 "Under review" badge in the game.</p>
+    <div id="susSum"></div>
+    <p class="msg" id="susKey" style="font-size:12.5px;line-height:1.5;margin:8px 0 0"></p>
+    <table style="margin-top:12px"><thead><tr><th>Player</th><th class="n">Score</th><th>Guest</th><th>When</th><th>Signs</th></tr></thead><tbody id="sus"></tbody></table>
+    <h2 style="margin-top:16px">Scores with no matching round</h2><div id="ghost"></div>
+    <h2 style="margin-top:16px">Visitors who came from the GitHub code page</h2><div id="gh"></div></div>
   <div class="card"><h2>Most active players</h2><table><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Best score</th><th class="n">Plates</th><th>Favourite guest</th></tr></thead><tbody id="players"></tbody></table></div>
 </main>
 <div id="tip" role="tooltip"></div>
@@ -74,7 +81,7 @@ a{color:var(--bar)}
 const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
 const $=id=>document.getElementById(id),tip=$('tip');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let all=[],evs=[];
+let all=[],evs=[],scs=[];
 async function loadT(tbl){const out=[];for(let off=0;off<50000;off+=1000){const r=await fetch(`${SUPA.url}/rest/v1/${tbl}?select=*&order=at.desc&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});if(!r.ok)return out;const a=await r.json();out.push(...a);if(a.length<1000)break}return out}
 async function load(){const out=[];for(let off=0;off<20000;off+=1000){
   const r=await fetch(`${SUPA.url}/rest/v1/plays?select=*&order=at.desc&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});
@@ -116,9 +123,37 @@ function render(){const days=+$('range').value,now=Date.now(),from=days?Date.par
   hbars($('ends'),count(rows,r=>({hungry:'Belly went empty',junk:'Too much junk'})[r.ended_by]||r.ended_by));
   const pm=new Map();for(const r of rows){const k=r.player||r.name;const p=pm.get(k)||{name:r.name,n:0,best:0,plates:0,av:new Map()};p.n++;p.best=Math.max(p.best,r.score);p.plates+=r.eaten||0;p.av.set(r.avatar_name,(p.av.get(r.avatar_name)||0)+1);pm.set(k,p)}
   $('players').innerHTML=[...pm.values()].sort((a,b)=>b.n-a.n).slice(0,15).map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.n}</td><td class="n">${p.best}</td><td class="n">${p.plates}</td><td>${esc([...p.av].sort((a,b)=>b[1]-a[1])[0]?.[0]||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="msg">No rounds yet.</td></tr>';
+  try{suspicious(rows,from)}catch(e){console.error(e)}
   $('msg').textContent=`${all.length} rounds recorded in total. Updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`}
+const SIGNS=[['bot','Computer posing as a phone or tablet, or an automation tool'],['pps','Scores points far faster than anyone else'],['surv','Survived 4+ minutes without junk ending the round'],['jump','Best score more than doubled in one go'],['newrec','Top-10 score within the device\'s first 3 rounds'],['gh','Came from the GitHub code page'],['rapid','Instant restarts, one round straight after another']];
+const SHORT={bot:'🤖 Bot device',pps:'⚡ Too fast',surv:'🛡️ Never hit',jump:'📈 Sudden jump',newrec:'🆕 Instant record',gh:'💻 From GitHub',rapid:'🔁 Instant restarts'};
+const lagosTime=ms=>new Date(ms+3600e3).toISOString().slice(5,16).replace('T',' ');
+function suspicious(rows,from){
+  const asc=[...all].sort((a,b)=>a.at-b.at),flags=new Map(),add=(r,k)=>{if(!flags.has(r))flags.set(r,new Set());flags.get(r).add(k)};
+  const pps=asc.filter(r=>r.secs>=30).map(r=>r.score/r.secs).sort((a,b)=>a-b),med=pps.length?pps[pps.length>>1]:0;
+  const top10=[...asc].sort((a,b)=>b.score-a.score).slice(0,10);
+  const byP=new Map();for(const r of asc){const k=r.player||r.name;if(!byP.has(k))byP.set(k,[]);byP.get(k).push(r)}
+  for(const list of byP.values()){let bestSoFar=0,quick=[];list.forEach((r,i)=>{
+      if(r.device==='bot'||(r.os==='Linux'&&r.device&&r.device!=='computer'))add(r,'bot');
+      if(med&&r.secs>=30&&r.score>=20000&&r.score/r.secs>med*2.5)add(r,'pps');
+      if(r.secs>=240&&r.ended_by==='hungry')add(r,'surv');
+      if(bestSoFar>0&&r.score>=30000&&r.score>bestSoFar*2)add(r,'jump');
+      if(i<3&&top10.includes(r))add(r,'newrec');
+      if(/github/i.test(r.ref||''))add(r,'gh');
+      if(i>0){const gap=(r.at-(r.secs||0)*1000)-list[i-1].at;quick.push(gap>=0&&gap<4000?r:null)}
+      bestSoFar=Math.max(bestSoFar,r.score)});
+    for(let i=0;i+2<quick.length;i++)if(quick[i]&&quick[i+1]&&quick[i+2])[quick[i],quick[i+1],quick[i+2]].forEach(r=>add(r,'rapid'))}
+  const inRange=[...flags].filter(([r])=>r.at>=from);
+  hbars($('susSum'),SIGNS.map(([k,l])=>[SHORT[k],inRange.filter(([,f])=>f.has(k)).length]),'rounds');$('susKey').innerHTML=SIGNS.map(([k,l])=>`<b>${SHORT[k]}</b>: ${esc(l)}`).join('<br>');
+  const list=inRange.sort((a,b)=>b[1].size-a[1].size||b[0].score-a[0].score).slice(0,30);
+  $('sus').innerHTML=list.map(([r,f])=>`<tr><td>${esc(r.name)}</td><td class="n">${r.score}</td><td>${esc(r.avatar_name||'')}</td><td>${lagosTime(r.at)}</td><td>${[...f].map(k=>`<span class="chip">${SHORT[k]}</span>`).join(' ')}</td></tr>`).join('')||'<tr><td colspan="5" class="msg">Nothing suspicious in this period. 🎉</td></tr>';
+  // scores sent without playing: fresh scores (submitted soon after their own time) with no round record
+  const ghosts=scs.filter(x=>x.at>=from&&x.created_at&&Math.abs(Date.parse(x.created_at)-x.at)<300000&&!all.some(r=>r.name===x.name&&r.score===x.score&&Math.abs(r.at-x.at)<60000));
+  $('ghost').innerHTML=ghosts.length?'<table><thead><tr><th>Player</th><th class="n">Score</th><th>When</th></tr></thead><tbody>'+ghosts.sort((a,b)=>b.score-a.score).slice(0,15).map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.score}</td><td>${lagosTime(x.at)}</td></tr>`).join('')+'</tbody></table>':'<p class="msg">None. Every recent leaderboard score has a real round behind it.</p>';
+  const ghEv=evs.filter(e=>e.at>=from&&e.kind==='open'&&/github/i.test(e.ref||'')),ghDev=new Set(ghEv.map(e=>e.player)),ghPlayed=new Set(rows.filter(r=>ghDev.has(r.player)).map(r=>r.player));
+  hbars($('gh'),[['Devices that came from GitHub',ghDev.size],['…that then played',ghPlayed.size]])}
 $('range').onchange=render;
-async function go(){try{all=await load();evs=await loadT('events').catch(()=>[]);render()}catch(e){$('msg').textContent='Could not load stats. Check that the plays table exists in Supabase.'}}
+async function go(){try{all=await load();evs=await loadT('events').catch(()=>[]);scs=await loadT('scores').catch(()=>[]);render()}catch(e){$('msg').textContent='Could not load stats. Check that the plays table exists in Supabase.'}}
 go();setInterval(go,60000);
 </script>
 </body>
