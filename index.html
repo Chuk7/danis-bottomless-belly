@@ -45,7 +45,7 @@ h1 span{color:var(--red)}h1 small{display:block;font-size:12px;font-weight:600;o
 @media(max-width:600px){.stage{border-radius:0;margin-bottom:0;box-shadow:none}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;background:light-dark(#fff6ecd9,#160e2ed9);backdrop-filter:blur(3px)}
-.ov[hidden]{display:none}
+.ov[hidden],.row[hidden]{display:none}
 .ov h2{font-size:clamp(34px,9vw,48px);line-height:1.02;margin:0;text-wrap:balance}
 .ov h2 em{font-style:normal;color:var(--red)}
 .ov p{margin:0;max-width:34ch;font-size:17px;text-wrap:balance}
@@ -136,6 +136,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     </div>
     <p class="msg new" id="unl" hidden></p>
     <p class="msg" id="saveMsg"></p>
+    <div class="row" id="nameRow" hidden><input class="nm" id="nm2" maxlength="16" placeholder="Type your name" aria-label="Your name for the leaderboard" autocomplete="nickname"><button class="btn" id="saveName">Save my score</button></div>
     <p class="champ" id="champ2"></p>
     <ol class="lb" id="lb2"></ol>
     <div class="row"><button class="btn" id="again">Abeg, bring more</button><button class="btn alt" id="change">Change guest</button><button class="btn alt" id="shareBtn">Share result</button></div>
@@ -244,7 +245,11 @@ $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('dbl-mute',muted?'1
 $('musicBtn').onclick=()=>{initAudio();musicOn=!musicOn;try{localStorage.setItem('dbl-music',musicOn?'1':'0')}catch(e){}updMute();music(musicOn&&st==='play')};
 const updMute=()=>{$('mute').textContent=muted?'FX ×':'FX';$('mute').setAttribute('aria-label',muted?'Sound effects off':'Sound effects on');$('musicBtn').textContent=musicOn?'♫':'♫ ×';$('musicBtn').setAttribute('aria-label',musicOn?'Music on':'Music off')};updMute();
 
-function start(){if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
+let pendingSave=false;
+const hasName=()=>{const v=$('nm').value.trim();return !!v&&v.toLowerCase()!=='guest'};
+function flushSave(){if(pendingSave){pendingSave=false;$('nameRow').hidden=true;submit()}}
+function saveWithName(){const v=$('nm2').value.replace(/\s+/g,' ').trim();if(!v){$('saveMsg').textContent='Type a name first, then tap Save.';$('nm2').focus();return}$('nm').value=v.slice(0,16);pendingSave=false;$('nameRow').hidden=true;submit()}
+function start(){flushSave();if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
   st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hearts=3;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
   for(const o of ['title','over','paused','pick','board','shareOv'])$(o).hidden=true;say('Wetin we dey chop?');last=performance.now();requestAnimationFrame(loop)}
 function pause(on){if(on&&st==='play'){st='pause';$('paused').hidden=false;music(false)}else if(!on&&st==='pause'){st='play';$('paused').hidden=true;music(true);last=performance.now();requestAnimationFrame(loop)}}
@@ -261,8 +266,9 @@ function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=scor
   $('sScore').textContent=score;$('sEaten').textContent=eaten;$('sCombo').textContent=bestCombo;$('sBest').textContent=best;$('sBestL').textContent=nb&&score>0?'New best!':'Best score';$('sBestL').className=nb&&score>0?'new':'';
   const nu=HATS.filter(h=>h.at>be0&&h.at<=Math.max(be0,score));$('unl').hidden=!nu.length;if(nu.length){$('unl').textContent=`New unlock: ${nu.map(h=>h.e+' '+h.name).join(', ')}! Pick it on the guest screen.`;hat=nu[nu.length-1].id;try{localStorage.setItem('dbl-hat',hat)}catch(e){}}
   logPlay(why);
-  submit();setTimeout(()=>{$('over').hidden=false;$('again').focus()},500);draw()}
-$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
+  const ask=score>0&&!hasName();if(ask){pendingSave=true;$('nm2').value='';$('nameRow').hidden=false;$('saveMsg').textContent='Add your name so your score shows on the leaderboard.'}else{$('nameRow').hidden=true;submit()}
+  setTimeout(()=>{$('over').hidden=false;(ask&&matchMedia('(pointer:fine)').matches?$('nm2'):$('again')).focus()},500);draw()}
+$('saveName').onclick=saveWithName;$('nm2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveWithName()}});$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
 function shareCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,'#ffb27a');gr.addColorStop(1,'#ffe8b0');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
   for(let x=0,i=0;x<1080;x+=60,i++){g.fillStyle=i%2?'#ffd23f':'#fff';g.fillRect(x,0,60,30);g.beginPath();g.arc(x+30,30,30,0,Math.PI);g.fill()}
@@ -289,7 +295,7 @@ $('shareBack').onclick=()=>{$('shareOv').hidden=true;$('over').hidden=false};
 $('pauseBtn').onclick=()=>pause(st==='play');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target&&e.target.tagName==='INPUT'&&k!=='enter')return;
   if(k==='arrowleft'||k==='a'){keys.left=true;tx=null;e.preventDefault()}
   else if(k==='arrowright'||k==='d'){keys.right=true;tx=null;e.preventDefault()}
   else if(k==='p'||k==='escape')pause(st==='play');
@@ -600,7 +606,7 @@ addEventListener('faces',()=>{drawCards();if(st!=='play')draw()});
 function renderHats(){const be=bestEver();$('hats').innerHTML=HATS.map(h=>{const ok=be>=h.at;return`<button class="hat" data-h="${h.id}" aria-pressed="${hat===h.id}" ${ok?'':'disabled'}><b>${ok?h.e:'🔒'}</b>${ok?h.name:h.at+' pts'}</button>`}).join('');
   for(const b of $('hats').children)b.onclick=()=>{hat=b.dataset.h;try{localStorage.setItem('dbl-hat',hat)}catch(e){}renderHats()}}
 function showPerk(a=A){$('perkInfo').textContent=`${a.name}'s move: ${PERKS[a.perk][0]}. ${PERKS[a.perk][1]}`}
-function openPick(){renderHats();showPerk();st='pick';for(const o of ['title','over','board','shareOv'])$(o).hidden=true;$('pick').hidden=false;$('nm').focus({preventScroll:true})}
+function openPick(){flushSave();renderHats();showPerk();st='pick';for(const o of ['title','over','board','shareOv'])$(o).hidden=true;$('pick').hidden=false;$('nm').focus({preventScroll:true})}
 const pname=()=>{const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16)||'Guest';try{localStorage.setItem('dbl-name',n)}catch(e){}return n};
 // Hosted build: paste your Supabase project URL and anon (public) key here. Leave empty inside Claude.
 const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
