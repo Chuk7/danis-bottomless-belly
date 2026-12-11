@@ -118,7 +118,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <h3>🍛 Catch the food</h3><p>Catch jollof, puff-puff, suya, fufu and friends. Every plate is points and fills the <b>belly meter</b>. If the belly meter runs empty, the game ends.</p>
       <h3>🩴 Dodge the junk</h3><p>Slippers, socks, keys, phones, sponges and alarm clocks are not food. Each one you catch costs a heart ❤️. Lose all your hearts and it's game over.</p>
       <h3>🔥 Combos</h3><p>Catch food in a row without touching junk to build a combo. The longer the combo, the bigger the multiplier, up to ×5.</p>
-      <h3>✨ Specials</h3><p><b>🍲 Golden party pot:</b> starts Owambe Mode. Points are doubled and guests spray naira 💸 that you can catch.<br><b>🧊 Mama's cooler:</b> pulls all the food towards you for a few seconds.<br><b>🎧 DJ pause:</b> slows everything down.<br><b>💃 Dancing aunty:</b> she'll dance past and try to steal your food. Grab it first!<br><b>🙋 Helper friend:</b> another guest sometimes runs in to help you catch.</p>
+      <h3>✨ Specials</h3><p><b>🍲 Golden party pot:</b> starts Owambe Mode. Points are doubled and guests spray naira 💸 that you can catch.<br><b>🧊 Mama's cooler:</b> pulls all the food towards you for a few seconds.<br><b>🎧 DJ pause:</b> slows everything down.<br><b>❤️ Falling heart:</b> drops every minute or two when you've lost a heart. Catch it to get one back.<br><b>💃 Dancing aunty:</b> she'll dance past and try to steal your food. Grab it first!<br><b>🙋 Helper friend:</b> another guest sometimes runs in to help you catch.</p>
       <h3>🌙 Three rounds</h3><p>Small chops, then Main course, then Late-night suya. Each round is faster, with new food and new music.</p>
       <h3>⭐ Signature moves</h3><p>Every guest has their own secret move. Tap a guest on the pick screen to see theirs, then find out who suits you best.</p>
       <h3>🏆 Leaderboard</h3><p>Your best scores go on the shared leaderboard under your name. The top 3 get 🥇 🥈 🥉, and the highest score this week wears the 👑. Beat your best to unlock hats: 🥳 300, 🕶️ 600, 👨‍🍳 1000, 👑 1500.</p>
@@ -208,7 +208,7 @@ const SP={};
 function buildSprites(size){for(const k in DRAW){const c=document.createElement('canvas');c.width=c.height=Math.ceil(size*dpr);X=c.getContext('2d');X.setTransform(dpr,0,0,dpr,size/2*dpr,size/2*dpr);DRAW[k](size*.92);SP[k]=c}
   const pc=document.getElementById('plate');X=pc.getContext('2d');X.setTransform(1,0,0,1,48,48);X.clearRect(-48,-48,96,96);DRAW.jollof(88)}
 let W=0,H=0,dpr=1,ground=0;
-let safeT=0,zoboCD=0,st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
+let safeT=0,zoboCD=0,heartT=90,st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
 let elderUsed=false,lastJunk='',startedOnce=false,belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
 let best=0;try{best=+localStorage.getItem('dbl-best')||0}catch(e){}
 let muted=false;try{muted=localStorage.getItem('dbl-mute')==='1'}catch(e){}
@@ -301,7 +301,7 @@ const hasName=()=>{const v=$('nm').value.trim();return !!v&&v.toLowerCase()!=='g
 function flushSave(){if(pendingSave){pendingSave=false;$('nameRow').hidden=true;submit()}}
 function saveWithName(){const v=$('nm2').value.replace(/\s+/g,' ').trim();if(!v){$('saveMsg').textContent='Type a name first, then tap Save.';$('nm2').focus();return}$('nm').value=v.slice(0,16);pendingSave=false;$('nameRow').hidden=true;submit()}
 function start(){flushSave();if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
-  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;safeT=0;zoboCD=0;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
+  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;safeT=0;zoboCD=0;heartT=60+Math.random()*60;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
   for(const o of ['title','over','paused','pick','board','shareOv'])$(o).hidden=true;say('Wetin we dey chop?');last=performance.now();requestAnimationFrame(loop)}
 function pause(on){if(on&&st==='play'){st='pause';$('paused').hidden=false;music(false)}else if(!on&&st==='pause'){st='play';$('paused').hidden=true;music(true);last=performance.now();requestAnimationFrame(loop)}}
 function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=score>best;if(nb){best=score;try{localStorage.setItem('dbl-best',best)}catch(e){}setBest()}
@@ -403,7 +403,7 @@ function update(dt){t+=dt;const s=sc();
   if(tx!==null)px+=(tx-px)*Math.min(1,dt*(perk('speed')?26:16));
   px=Math.min(Math.max(px,40*s*grow),W-40*s*grow);
   // timers
-  hunger-=(6+t*.07)*dt*(feast?.4:1)*(slow?.6:1)*(perk('sweet')?.7:1);caneCD=Math.max(0,caneCD-dt);safeT=Math.max(0,safeT-dt);zoboCD=Math.max(0,zoboCD-dt);
+  hunger-=(6+t*.07)*dt*(feast?.4:1)*(slow?.6:1)*(perk('sweet')?.7:1);caneCD=Math.max(0,caneCD-dt);heartT-=dt;if(heartT<=0&&hearts<(perk('heart')?4:3)){heartT=60+Math.random()*60;const s0=sc(),it={hp:1,e:'❤️',name:'Heart',sz:56*s0,rot:0,vr:0,sw:Math.random()*6};it.x=it.sz/2+8+Math.random()*(W-it.sz-16);it.y=-it.sz;it.vy=(120+t*1.5)*s0;items.push(it)}safeT=Math.max(0,safeT-dt);zoboCD=Math.max(0,zoboCD-dt);
   const nr=ROUNDS.reduce((a,R,i)=>t>=R.at?i:a,0);if(nr!==rnd){rnd=nr;banner={s:ROUNDS[rnd].n,sub:ROUNDS[rnd].sub,t:2.6};setTempo();sfx.feast()}if(banner&&(banner.t-=dt)<=0)banner=null;if(hunger<=0){hunger=0;return end('hungry')}
   if(feast){feast-=dt;if(feast<=0){feast=0;say('Party don end? I still dey hungry.')}}
   chew=Math.max(0,chew-dt);belly=Math.max(0,belly-dt*.035);ouch=Math.max(0,ouch-dt);shake=Math.max(0,shake-dt);if(quip&&(quip.t-=dt)<=0)quip=null;
@@ -415,10 +415,11 @@ function update(dt){t+=dt;const s=sc();
   for(const it of items){if(it.knock){it.x+=it.vx*dt;it.vy+=900*dt;it.y+=it.vy*dt;it.rot+=12*dt;continue}it.y+=it.vy*sdt;it.rot+=it.vr*sdt;it.x+=Math.sin(t*2+it.sw)*12*sdt;
     if(perk('magnet')&&!cool&&!it.junk&&!it.done&&!it.pw&&it.y>my-140*gs&&it.y<my&&Math.abs(it.x-px)<85*s)it.x+=(px-it.x)*Math.min(1,dt*.75);
     if(cool&&!it.junk&&!it.done&&it.y<my+20*gs){it.x+=(px-it.x)*Math.min(1,dt*4);it.y+=it.vy*sdt*.6}
-    if(aunty&&!perk('gele')&&!it.done&&!it.junk&&!it.pw&&!it.cash&&Math.abs(it.x-aunty.x)<34*s&&it.y>mouthY0()-30*s&&it.y<mouthY0()+20*s){it.done=1;aunty.ate++;aunty.chew=.35;pop(aunty.x,mouthY0()-40*s,pick(AUNTY),'#b0306a');crumbs(aunty.x,mouthY0(),5,'#ffb54a');sfx.miss();continue}
-    if(helper&&helper.t>0&&!it.done&&!it.junk&&!it.pw&&!it.knock){const hm=ground-118*sc()*.85;if(Math.abs(it.x-helper.x)<34*sc()&&it.y>hm-34*sc()&&it.y<hm+26*sc()){it.done=1;helper.ate++;helper.chew=.35;const g=it.cash?it.pts:it.pts||10;score+=g;eaten+=it.cash?0:1;hunger=Math.min(100,hunger+(it.cash?0:6));sfx.nom(combo);pop(it.x,hm-30*sc(),`+${g} ${helper.a.name}`,'#2a7de1');crumbs(helper.x,hm,5,'#ffb54a');continue}}
+    if(aunty&&!perk('gele')&&!it.done&&!it.junk&&!it.pw&&!it.hp&&!it.cash&&Math.abs(it.x-aunty.x)<34*s&&it.y>mouthY0()-30*s&&it.y<mouthY0()+20*s){it.done=1;aunty.ate++;aunty.chew=.35;pop(aunty.x,mouthY0()-40*s,pick(AUNTY),'#b0306a');crumbs(aunty.x,mouthY0(),5,'#ffb54a');sfx.miss();continue}
+    if(helper&&helper.t>0&&!it.done&&!it.junk&&!it.pw&&!it.hp&&!it.knock){const hm=ground-118*sc()*.85;if(Math.abs(it.x-helper.x)<34*sc()&&it.y>hm-34*sc()&&it.y<hm+26*sc()){it.done=1;helper.ate++;helper.chew=.35;const g=it.cash?it.pts:it.pts||10;score+=g;eaten+=it.cash?0:1;hunger=Math.min(100,hunger+(it.cash?0:6));sfx.nom(combo);pop(it.x,hm-30*sc(),`+${g} ${helper.a.name}`,'#2a7de1');crumbs(helper.x,hm,5,'#ffb54a');continue}}
     if(!it.done&&Math.abs(it.x-px)<(it.junk?(30+(feast?18:0))*s:reach)+it.sz*(it.junk?.25:.3)&&it.y>my-34*gs&&it.y<my+26*gs){it.done=1;
       if(false){}
+      if(it.hp){hearts=Math.min(perk('heart')?4:3,hearts+1);sfx.feast();pop(px,my-50*s,'+1 heart!','#e8473b');say('Heart don restore! I dey kampe.');continue}
       if(it.pw){if(it.pw==='cool'){cool=perk('cool')?12:5;say("Mama's cooler! Everything come to me!")}else{slow=perk('dj')?18:5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
       if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2*(perk('glam')?3:1);score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
       if(it.junk&&perk('elder')&&(elderUsed|0)<2){elderUsed=(elderUsed|0)+1;pop(px,my-50*s,'Respect your elders! No damage.','#6a3a1a');sfx.combo();continue}
@@ -435,7 +436,7 @@ function update(dt){t+=dt;const s=sc();
         else if(!quip&&Math.random()<.35){const L=FQ[it.k]&&Math.random()<.5?FQ[it.k]:QUIPS;say(L[Math.random()*L.length|0])}
         else if(combo%cstep()===0)sfx.combo(),pop(px,my-70*s,'Combo x'+Math.min(5,1+Math.floor(combo/cstep())),'#ff4f8b');
         else if(Math.random()<.12&&!quip)say(YUM[Math.random()*YUM.length|0])}}
-    if(!it.done&&it.y>ground+it.sz*.2){it.done=1;if(!it.junk&&!it.pw&&!it.cash&&!perk('mc')){if(combo>=5){pop(it.x,ground-20,'Combo lost','#9a5a3a');sfx.miss()}combo=0;crumbs(it.x,ground,5,'#d9a56a')}}}
+    if(!it.done&&it.y>ground+it.sz*.2){it.done=1;if(!it.junk&&!it.pw&&!it.cash&&!it.hp&&!perk('mc')){if(combo>=5){pop(it.x,ground-20,'Combo lost','#9a5a3a');sfx.miss()}combo=0;crumbs(it.x,ground,5,'#d9a56a')}}}
   items=items.filter(it=>!it.done&&it.y<H+60&&it.x>-80&&it.x<W+80);
   for(const f of fx){f.t-=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt}else f.y-=40*dt}
   fx=fx.filter(f=>f.t>0)}
@@ -640,7 +641,7 @@ function hud(){const s=sc();ctx.save();ctx.translate(0,16);ctx.textBaseline='top
 
 function draw(){if(!W)return;ctx.save();if(shake)ctx.translate((Math.random()-.5)*10*shake,(Math.random()-.5)*10*shake);bg();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const it of items){ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);if(it.pw){ctx.fillStyle=it.pw==='cool'?'#5ab8ff77':'#b77aff77';ctx.beginPath();ctx.arc(0,0,it.sz*.7+Math.sin(t*10)*3,0,7);ctx.fill()}if(it.gold){ctx.fillStyle='#ffe27a88';ctx.beginPath();ctx.arc(0,0,it.sz*.75+Math.sin(t*10)*3,0,7);ctx.fill()}
+  for(const it of items){ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);if(it.pw){ctx.fillStyle=it.pw==='cool'?'#5ab8ff77':'#b77aff77';ctx.beginPath();ctx.arc(0,0,it.sz*.7+Math.sin(t*10)*3,0,7);ctx.fill()}if(it.hp){ctx.fillStyle='#ff6b8a66';ctx.beginPath();ctx.arc(0,0,it.sz*.7+Math.sin(t*10)*3,0,7);ctx.fill()}if(it.gold){ctx.fillStyle='#ffe27a88';ctx.beginPath();ctx.arc(0,0,it.sz*.75+Math.sin(t*10)*3,0,7);ctx.fill()}
     if(it.cash){const w=it.sz,h=it.sz*.5;ctx.fillStyle='#4fae5b';rr(-w/2,-h/2,w,h,4);ctx.fill();ctx.strokeStyle='#1d6a2a';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d9f2c4';ctx.beginPath();ctx.ellipse(0,0,h*.42,h*.36,0,0,7);ctx.fill();ctx.fillStyle='#1d6a2a';ctx.font=`700 ${h*.55}px Fredoka, sans-serif`;ctx.fillText('₦',0,1);ctx.font=`700 ${h*.24}px Fredoka, sans-serif`;ctx.fillText('1000',-w*.33,-h*.28);ctx.fillText('1000',w*.33,h*.3)}
     else if(it.k)ctx.drawImage(SP[it.k],-it.sz/2,-it.sz/2,it.sz,it.sz);else{ctx.font=`${it.sz*.85}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.fillText(it.e,0,2)}ctx.restore()}
   drawAunty();drawHelper();if(W)girl();
