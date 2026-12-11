@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Game stats · Dani's Bottomless Belly</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6ec;--panel:#fff;--ink:#3a1a12;--muted:#7a5a4e;--bar:#e8571a;--grid:#0000000f}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1420;--panel:#2a1f2e;--ink:#fff1e6;--muted:#c8b4ac;--bar:#ff8a50;--grid:#ffffff14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;padding:20px}
+main{max-width:980px;margin:0 auto;display:grid;gap:16px}
+h1{margin:0;font-size:28px}
+.sub{color:var(--muted);margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--grid);background:var(--panel);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border-radius:16px;padding:14px}
+.tile b{display:block;font-size:30px;line-height:1.1}
+.tile small{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px}
+.hbar{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.hbar .track{height:14px}
+.hbar .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .v{text-align:right;color:var(--muted)}
+.hbar:hover .fill{filter:brightness(1.12)}
+.cols{display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:1px solid var(--grid);padding-top:6px}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.cols .c i{display:block;background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
+.cols .c:hover i{filter:brightness(1.12)}
+.xl{display:flex;gap:2px;font-size:11px;color:var(--muted)}
+.xl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;display:none;z-index:9}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 8px;text-align:left;border-bottom:1px solid var(--grid)}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+.msg{color:var(--muted)}
+a{color:var(--bar)}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Game stats</h1>
+    <p class="sub">Dani's Bottomless Belly · every finished round is counted. <a href="./">Back to the game</a></p>
+  </div>
+  <div class="row"><label for="range">Show</label>
+    <select id="range"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">All time</option></select>
+    <span class="msg" id="msg">Loading...</span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>Rounds played per day</h2><div class="cols" id="daily"></div><div class="xl" id="dailyX"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Most picked guests</h2><div id="chars"></div></div>
+    <div class="card"><h2>Furthest round reached</h2><div id="rounds"></div><h2 style="margin-top:16px">How rounds ended</h2><div id="ends"></div></div>
+  </div>
+  <div class="card"><h2>Most active players</h2><table><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Best score</th><th class="n">Plates</th><th>Favourite guest</th></tr></thead><tbody id="players"></tbody></table></div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
+const $=id=>document.getElementById(id),tip=$('tip');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let all=[];
+async function load(){const out=[];for(let off=0;off<20000;off+=1000){
+  const r=await fetch(`${SUPA.url}/rest/v1/plays?select=player,name,avatar_name,score,eaten,round,secs,ended_by,device,at&order=at.desc&offset=${off}&limit=1000`,{headers:{apikey:SUPA.key}});
+  if(!r.ok)throw new Error(r.status);const a=await r.json();out.push(...a);if(a.length<1000)break}return out}
+const tipOn=(el,txt)=>{el.addEventListener('mousemove',e=>{tip.textContent=txt;tip.style.display='block';tip.style.left=Math.min(innerWidth-180,e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});el.addEventListener('mouseleave',()=>tip.style.display='none')};
+function hbars(el,pairs){el.textContent='';const mx=Math.max(1,...pairs.map(p=>p[1]));
+  for(const [k,v] of pairs){const d=document.createElement('div');d.className='hbar';d.innerHTML=`<span>${esc(k)}</span><span class="track"><span class="fill" style="width:${v/mx*100}%;display:block"></span></span><span class="v">${v}</span>`;tipOn(d,`${k}: ${v} round${v===1?'':'s'}`);el.append(d)}
+  if(!pairs.length)el.innerHTML='<p class="msg">No rounds yet.</p>'}
+const count=(rows,f)=>{const m=new Map();for(const r of rows){const k=f(r);if(k!=null)m.set(k,(m.get(k)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])};
+const lagosDay=ms=>new Date(ms+3600e3).toISOString().slice(0,10);
+function render(){const days=+$('range').value,now=Date.now(),from=days?Date.parse(lagosDay(now))-3600e3-(days-1)*864e5:0,rows=all.filter(r=>r.at>=from);
+  const players=new Set(rows.map(r=>r.player||r.name)),best=rows.reduce((a,r)=>r.score>a.score?r:a,{score:0}),avg=rows.length?Math.round(rows.reduce((a,r)=>a+r.score,0)/rows.length):0,
+    phone=rows.filter(r=>r.device==='phone').length,mins=Math.round(rows.reduce((a,r)=>a+(r.secs||0),0)/60);
+  const tiles=[[rows.length,'rounds played'],[players.size,'players'],[avg,'average score'],[best.score?`${best.score}`:'–',best.score?`top score, ${best.name}`:'top score'],[rows.reduce((a,r)=>a+(r.eaten||0),0),'plates chopped'],[mins,'minutes played'],[rows.length?Math.round(phone/rows.length*100)+'%':'–','played on phones']];
+  $('tiles').innerHTML=tiles.map(([v,l])=>`<div class="tile"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
+  const nd=days||Math.min(60,Math.max(7,Math.ceil((now-(all.length?all[all.length-1].at:now))/864e5)+1)),dc=count(rows,r=>lagosDay(r.at)),dm=new Map(dc),list=[];
+  for(let i=nd-1;i>=0;i--){const d=lagosDay(now-i*864e5);list.push([d,dm.get(d)||0])}
+  const mx=Math.max(1,...list.map(x=>x[1]));$('daily').textContent='';$('dailyX').textContent='';
+  list.forEach(([d,v],i)=>{const c=document.createElement('div');c.className='c';c.innerHTML=`<i style="height:${v/mx*100}%"></i>`;tipOn(c,`${new Date(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}: ${v} round${v===1?'':'s'}`);$('daily').append(c);
+    const x=document.createElement('span');x.textContent=(i===0||i===list.length-1||list.length<=10||i%Math.ceil(list.length/6)===0)?d.slice(5):'';$('dailyX').append(x)});
+  hbars($('chars'),count(rows,r=>r.avatar_name).slice(0,12));
+  hbars($('rounds'),[1,2,3].map(n=>[['Small chops','Main course','Late-night suya'][n-1],rows.filter(r=>r.round===n).length]));
+  hbars($('ends'),count(rows,r=>({hungry:'Belly went empty',junk:'Too much junk'})[r.ended_by]||r.ended_by));
+  const pm=new Map();for(const r of rows){const k=r.player||r.name;const p=pm.get(k)||{name:r.name,n:0,best:0,plates:0,av:new Map()};p.n++;p.best=Math.max(p.best,r.score);p.plates+=r.eaten||0;p.av.set(r.avatar_name,(p.av.get(r.avatar_name)||0)+1);pm.set(k,p)}
+  $('players').innerHTML=[...pm.values()].sort((a,b)=>b.n-a.n).slice(0,15).map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.n}</td><td class="n">${p.best}</td><td class="n">${p.plates}</td><td>${esc([...p.av].sort((a,b)=>b[1]-a[1])[0]?.[0]||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="msg">No rounds yet.</td></tr>';
+  $('msg').textContent=`${all.length} rounds recorded in total. Updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`}
+$('range').onchange=render;
+async function go(){try{all=await load();render()}catch(e){$('msg').textContent='Could not load stats. Check that the plays table exists in Supabase.'}}
+go();setInterval(go,60000);
+</script>
+</body>
+</html>
