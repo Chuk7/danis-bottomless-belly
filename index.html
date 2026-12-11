@@ -618,7 +618,7 @@ function renderLB(){const rows=lbState==='online'?top:localTop(),ch=weekChamp();
 function submit(){const r={name:pname(),score,eaten,avatar:A.id,avatarName:A.name,at:Date.now()};myId=r.at;$('saveMsg').textContent='';
   if(score<=0){renderLB();return}
   const loc=localTop();loc.push(r);loc.sort((a,b)=>b.score-a.score);try{localStorage.setItem('dbl-top',JSON.stringify(loc.slice(0,10)))}catch(e){}
-  if(supaOn()){$('saveMsg').textContent='Saving your score...';supa('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:r.name,score:r.score,eaten:r.eaten,avatar:r.avatar,avatar_name:r.avatarName,at:r.at})}).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.';supaLoad()}).catch(()=>{$('saveMsg').textContent='Could not save online. Score kept on this device.'})}
+  if(supaOn()){$('saveMsg').textContent='Saving your score...';supa('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:r.name,score:r.score,eaten:r.eaten,avatar:r.avatar,avatar_name:r.avatarName,at:r.at})}).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.';supaLoad()}).catch(e=>{$('saveMsg').textContent=`Could not save online (error ${e&&e.message||'network'}). Score kept on this device.`})}
   else if(db&&lbState==='online'){$('saveMsg').textContent='Saving your score...';db.collection('scores').add(r).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.'}).catch(e=>{$('saveMsg').textContent=e&&e.code==='quota_exceeded'?'The leaderboard is full. Score kept on this device.':'Could not save online. Score kept on this device.'})}
   else $('saveMsg').textContent='Score saved on this device.';renderLB()}
 renderLB();
