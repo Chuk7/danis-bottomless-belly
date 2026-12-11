@@ -125,7 +125,7 @@ function render(){const days=+$('range').value,now=Date.now(),from=days?Date.par
   $('players').innerHTML=[...pm.values()].sort((a,b)=>b.n-a.n).slice(0,15).map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.n}</td><td class="n">${p.best}</td><td class="n">${p.plates}</td><td>${esc([...p.av].sort((a,b)=>b[1]-a[1])[0]?.[0]||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="msg">No rounds yet.</td></tr>';
   try{suspicious(rows,from)}catch(e){console.error(e)}
   $('msg').textContent=`${all.length} rounds recorded in total. Updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`}
-const SIGNS=[['bot','Computer posing as a phone or tablet, or an automation tool'],['pps','Scores points far faster than anyone else'],['surv','Survived 4+ minutes without junk ending the round'],['jump','Best score more than doubled in one go'],['newrec','Top-10 score within the device\'s first 3 rounds'],['gh','Came from the GitHub code page'],['rapid','Instant restarts, one round straight after another']];
+const SIGNS=[['bot','Computer posing as a phone or tablet, or an automation tool'],['pps','Scores points far faster than anyone else'],['surv','Touched no junk at all in a 3+ minute round (older rounds: survived 4+ minutes without junk ending it)'],['jump','Best score more than doubled in one go'],['newrec','Top-10 score within the device\'s first 3 rounds'],['gh','Came from the GitHub code page'],['rapid','Instant restarts, one round straight after another']];
 const SHORT={bot:'🤖 Bot device',pps:'⚡ Too fast',surv:'🛡️ Never hit',jump:'📈 Sudden jump',newrec:'🆕 Instant record',gh:'💻 From GitHub',rapid:'🔁 Instant restarts'};
 const lagosTime=ms=>new Date(ms+3600e3).toISOString().slice(5,16).replace('T',' ');
 function suspicious(rows,from){
@@ -136,7 +136,7 @@ function suspicious(rows,from){
   for(const list of byP.values()){let bestSoFar=0,quick=[];list.forEach((r,i)=>{
       if(r.device==='bot'||(r.os==='Linux'&&r.device&&r.device!=='computer'))add(r,'bot');
       if(med&&r.secs>=30&&r.score>=20000&&r.score/r.secs>med*5)add(r,"pps");
-      if(r.secs>=240&&r.ended_by==='hungry')add(r,'surv');
+      if(r.hits!=null?(r.hits===0&&r.secs>=180):(r.secs>=240&&r.ended_by==='hungry'))add(r,'surv');
       if(bestSoFar>0&&r.score>=30000&&r.score>bestSoFar*2)add(r,'jump');
       if(i<3&&top10.includes(r))add(r,'newrec');
       if(/github/i.test(r.ref||''))add(r,'gh');

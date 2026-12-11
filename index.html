@@ -208,7 +208,7 @@ const SP={};
 function buildSprites(size){for(const k in DRAW){const c=document.createElement('canvas');c.width=c.height=Math.ceil(size*dpr);X=c.getContext('2d');X.setTransform(dpr,0,0,dpr,size/2*dpr,size/2*dpr);DRAW[k](size*.92);SP[k]=c}
   const pc=document.getElementById('plate');X=pc.getContext('2d');X.setTransform(1,0,0,1,48,48);X.clearRect(-48,-48,96,96);DRAW.jollof(88)}
 let W=0,H=0,dpr=1,ground=0;
-let safeT=0,zoboCD=0,heartT=90,st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
+let safeT=0,zoboCD=0,heartT=90,jhits=0,st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
 let elderUsed=false,lastJunk='',startedOnce=false,belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
 let best=0;try{best=+localStorage.getItem('dbl-best')||0}catch(e){}
 let muted=false;try{muted=localStorage.getItem('dbl-mute')==='1'}catch(e){}
@@ -301,7 +301,7 @@ const hasName=()=>{const v=$('nm').value.trim();return !!v&&v.toLowerCase()!=='g
 function flushSave(){if(pendingSave){pendingSave=false;$('nameRow').hidden=true;submit()}}
 function saveWithName(){const v=$('nm2').value.replace(/\s+/g,' ').trim();if(!v){$('saveMsg').textContent='Type a name first, then tap Save.';$('nm2').focus();return}$('nm').value=v.slice(0,16);pendingSave=false;$('nameRow').hidden=true;submit()}
 function start(){flushSave();if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
-  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;safeT=0;zoboCD=0;heartT=60+Math.random()*60;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
+  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;safeT=0;zoboCD=0;jhits=0;heartT=60+Math.random()*60;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
   for(const o of ['title','over','paused','pick','board','shareOv'])$(o).hidden=true;say('Wetin we dey chop?');last=performance.now();requestAnimationFrame(loop)}
 function pause(on){if(on&&st==='play'){st='pause';$('paused').hidden=false;music(false)}else if(!on&&st==='pause'){st='play';$('paused').hidden=true;music(true);last=performance.now();requestAnimationFrame(loop)}}
 function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=score>best;if(nb){best=score;try{localStorage.setItem('dbl-best',best)}catch(e){}setBest()}
@@ -417,7 +417,7 @@ function update(dt){t+=dt;const s=sc();
     if(cool&&!it.junk&&!it.done&&it.y<my+20*gs){it.x+=(px-it.x)*Math.min(1,dt*4);it.y+=it.vy*sdt*.6}
     if(aunty&&!perk('gele')&&!it.done&&!it.junk&&!it.pw&&!it.hp&&!it.cash&&Math.abs(it.x-aunty.x)<34*s&&it.y>mouthY0()-30*s&&it.y<mouthY0()+20*s){it.done=1;aunty.ate++;aunty.chew=.35;pop(aunty.x,mouthY0()-40*s,pick(AUNTY),'#b0306a');crumbs(aunty.x,mouthY0(),5,'#ffb54a');sfx.miss();continue}
     if(helper&&helper.t>0&&!it.done&&!it.junk&&!it.pw&&!it.hp&&!it.knock){const hm=ground-118*sc()*.85;if(Math.abs(it.x-helper.x)<34*sc()&&it.y>hm-34*sc()&&it.y<hm+26*sc()){it.done=1;helper.ate++;helper.chew=.35;const g=it.cash?it.pts:it.pts||10;score+=g;eaten+=it.cash?0:1;hunger=Math.min(100,hunger+(it.cash?0:6));sfx.nom(combo);pop(it.x,hm-30*sc(),`+${g} ${helper.a.name}`,'#2a7de1');crumbs(helper.x,hm,5,'#ffb54a');continue}}
-    if(!it.done&&Math.abs(it.x-px)<(it.junk?(30+(feast?18:0))*s:reach)+it.sz*(it.junk?.25:.3)&&it.y>my-34*gs&&it.y<my+26*gs){it.done=1;
+    if(!it.done&&Math.abs(it.x-px)<(it.junk?(30+(feast?18:0))*s:reach)+it.sz*(it.junk?.25:.3)&&it.y>my-34*gs&&it.y<my+26*gs){it.done=1;if(it.junk)jhits++;
       if(false){}
       if(it.hp){hearts=Math.min(perk('heart')?4:3,hearts+1);sfx.feast();pop(px,my-50*s,'+1 heart!','#e8473b');say('Heart don restore! I dey kampe.');continue}
       if(it.pw){if(it.pw==='cool'){cool=perk('cool')?12:5;say("Mama's cooler! Everything come to me!")}else{slow=perk('dj')?18:5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
@@ -714,10 +714,10 @@ function playerId(){let pid='';try{pid=localStorage.getItem('dbl-pid')||'';if(!p
 function logEvent(kind){if(!supaOn())return;const e=envInfo();supa('events',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player:playerId(),kind,ref:e.ref,device:e.device,country:e.country,at:Date.now()})}).catch(()=>{})}
 setTimeout(()=>logEvent('open'),0);
 function logPlay(why){if(!supaOn())return;let pid='';try{pid=localStorage.getItem('dbl-pid')||'';if(!pid){pid=Math.random().toString(36).slice(2,12);localStorage.setItem('dbl-pid',pid)}}catch(e){}
-  const base={player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat,perk:A.perk,killer:why==='junk'?lastJunk:''},env=envInfo(),post=b=>supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...b,at:Date.now()})});
-  const {perk,killer,...core}=base;post({...base,...env}).catch(()=>post({...core,...env})).catch(()=>post({...core,device:env.device})).catch(()=>{})}
+  const base={player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat,perk:A.perk,killer:why==='junk'?lastJunk:'',hits:jhits},env=envInfo(),post=b=>supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...b,at:Date.now()})});
+  const {hits,...noHits}=base,{perk,killer,...core}=noHits;post({...base,...env}).catch(()=>post({...noHits,...env})).catch(()=>post({...core,...env})).catch(()=>post({...core,device:env.device})).catch(()=>{})}
 // Bot pattern: automation browser, or a Linux computer pretending to be a touch phone/tablet
-function loadFlags(){return supa('plays?select=name,score&or=(device.eq.bot,and(os.eq.Linux,device.neq.computer))&limit=1000').then(a=>{flagged=new Set((a||[]).map(p=>p.name+'|'+p.score));renderLB()}).catch(()=>{})}
+function loadFlags(){return supa('plays?select=name,score&or=(device.eq.bot,and(os.eq.Linux,device.neq.computer),and(secs.gte.180,hits.eq.0))&limit=1000').then(a=>{flagged=new Set((a||[]).map(p=>p.name+'|'+p.score));renderLB()}).catch(()=>{})}
 function supaLoad(){loadFlags();return Promise.all([supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=score.desc&limit=30'),supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=at.desc&limit=300')])
   .then(([a,b])=>{top=a;recent=b;lbState='online';renderLB()}).catch(()=>{if(lbState!=='online'){lbState='local';renderLB()}})}
 if(supaOn()){lbState='loading';renderLB();supaLoad();setInterval(()=>{if(st!=='play')supaLoad()},30000)}

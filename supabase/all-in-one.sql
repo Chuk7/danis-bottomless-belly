@@ -14,7 +14,7 @@ create table if not exists public.plays (
   player text, name text, avatar text, avatar_name text,
   score integer, eaten integer, best_combo integer, round smallint, secs integer,
   ended_by text, hat text, device text, browser text, os text, model text, tz text,
-  country text, lang text, screen text, ref text, perk text, killer text,
+  country text, lang text, screen text, ref text, perk text, killer text, hits smallint,
   at bigint not null,
   created_at timestamptz not null default now()
 );
@@ -46,3 +46,4 @@ create policy "add events" on public.events for insert to anon with check (kind 
 grant usage on schema public to anon;
 grant select, insert on public.scores, public.plays, public.events to anon;
 grant usage, select on all sequences in schema public to anon;
+alter table public.plays add column if not exists hits smallint;
