@@ -78,7 +78,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lb li{display:flex;gap:8px;align-items:baseline;background:var(--panel);border-radius:10px;padding:6px 12px;font-size:15px;text-align:left;counter-increment:r}
 .lb li::before{content:counter(r);font-weight:700;width:1.4em;opacity:.6}
 .lb .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .g{font-size:12px;opacity:.65}.lb b{font-variant-numeric:tabular-nums}
-.lb li.me{outline:2px solid var(--pink)}.lb li.bot .g{color:#b0306a;opacity:1;font-weight:600}
+.lb li.me{outline:2px solid var(--pink)}.lb li.bot .g{color:#b0306a;opacity:1;font-weight:600}.lbBots{width:min(100%,330px);display:grid;gap:3px;opacity:.6;font-size:13px}.lbBots:empty{display:none}.lbBotsT{font-weight:700;color:#b0306a;text-align:left;margin-top:2px}.lbBot{display:flex;justify-content:space-between;padding:3px 12px;border:1px dashed #b0306a66;border-radius:8px}
 .ov#howOv{justify-content:flex-start}.howto{max-width:420px;width:100%;text-align:left;display:grid;gap:6px}.howto h3{margin:10px 0 0;font-size:19px}.howto p{max-width:none;font-size:15.5px;line-height:1.4;text-wrap:pretty}.moves{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14.5px}.moves li{background:var(--panel);border-radius:10px;padding:6px 10px}.moves b{display:inline}
 .lb li:nth-child(1)::before{content:'🥇';opacity:1}.lb li:nth-child(2)::before{content:'🥈';opacity:1}.lb li:nth-child(3)::before{content:'🥉';opacity:1}
 .lb li:nth-child(1){background:linear-gradient(90deg,#ffe27a66,var(--panel) 70%);font-weight:600}.lb li:nth-child(2){background:linear-gradient(90deg,#d9dde666,var(--panel) 70%)}.lb li:nth-child(3){background:linear-gradient(90deg,#e8a86a55,var(--panel) 70%)}
@@ -678,7 +678,10 @@ let flagged=new Set();
 function weekChamp(){const ws=weekStart(),pool=(lbState==='online'?recent.concat(top):localTop()).filter(r=>r&&r.at>=ws&&r.score>0&&!flagged.has(r.name+'|'+r.score));return pool.sort((a,b)=>b.score-a.score)[0]||null}
 function renderLB(){const rows=lbState==='online'?top:localTop(),ch=weekChamp();
   for(const id of ['champ1','champ2'])$(id).textContent=ch?`👑 This week's champ: ${ch.name}${ch.avatarName?' as '+ch.avatarName:''}, ${ch.score} pts`:'';
-  for(const id of ['lb1','lb2']){const ol=$(id);ol.textContent='';rows.slice(0,10).forEach(r0=>{let r=r0;const li=document.createElement('li');if(r.at===myId)li.className='me';if(ch&&r.at===ch.at&&r.name===ch.name)r={...r,name:'👑 '+r.name};
+  const isBot=r=>flagged.has(r.name+'|'+r.score),clean=rows.filter(r=>!isBot(r)),bots=rows.filter(isBot).slice(0,5);
+  for(const id of ['lb1','lb2']){const ol=$(id);ol.textContent='';let bx=$(id+'b');if(!bx){bx=document.createElement('div');bx.id=id+'b';bx.className='lbBots';ol.after(bx)}
+    bx.innerHTML=bots.length?'<div class="lbBotsT">🤖 Under review</div>'+bots.map(r=>`<div class="lbBot"><span>${esc(r.name)}</span><b>${r.score}</b></div>`).join(''):'';
+    clean.slice(0,10).forEach(r0=>{let r=r0;const li=document.createElement('li');if(r.at===myId)li.className='me';if(ch&&r.at===ch.at&&r.name===ch.name)r={...r,name:'👑 '+r.name};
     const n=document.createElement('span');n.className='n';n.textContent=r.name;const gg=document.createElement('span');gg.className='g';gg.textContent=r.avatarName||'';const b=document.createElement('b');b.textContent=r.score;if(flagged.has(r0.name+'|'+r0.score)){li.classList.add('bot');n.textContent='🤖 '+n.textContent;gg.textContent='Under review'}li.append(n,gg,b);ol.append(li)})}
   $('lbMsg1').textContent=lbState==='online'?(rows.length?'Shared leaderboard, live.':'No scores yet. Be the first!'):lbState==='loading'?'Loading the leaderboard...':(rows.length?'Scores saved on this device only.':'No scores yet on this device.')}
 function submit(){const r={name:pname(),score,eaten,avatar:A.id,avatarName:A.name,at:Date.now()};myId=r.at;$('saveMsg').textContent='';
@@ -715,7 +718,7 @@ function logPlay(why){if(!supaOn())return;let pid='';try{pid=localStorage.getIte
   const {perk,killer,...core}=base;post({...base,...env}).catch(()=>post({...core,...env})).catch(()=>post({...core,device:env.device})).catch(()=>{})}
 // Bot pattern: automation browser, or a Linux computer pretending to be a touch phone/tablet
 function loadFlags(){return supa('plays?select=name,score&or=(device.eq.bot,and(os.eq.Linux,device.neq.computer))&limit=1000').then(a=>{flagged=new Set((a||[]).map(p=>p.name+'|'+p.score));renderLB()}).catch(()=>{})}
-function supaLoad(){loadFlags();return Promise.all([supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=score.desc&limit=10'),supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=at.desc&limit=300')])
+function supaLoad(){loadFlags();return Promise.all([supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=score.desc&limit=30'),supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=at.desc&limit=300')])
   .then(([a,b])=>{top=a;recent=b;lbState='online';renderLB()}).catch(()=>{if(lbState!=='online'){lbState='local';renderLB()}})}
 if(supaOn()){lbState='loading';renderLB();supaLoad();setInterval(()=>{if(st!=='play')supaLoad()},30000)}
 (async()=>{try{if(!window.claude||!claude.use)return;lbState='loading';renderLB();db=await claude.use('db');if(!db){lbState='local';renderLB();return}
