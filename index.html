@@ -120,8 +120,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <h3>🔥 Combos</h3><p>Catch food in a row without touching junk to build a combo. The longer the combo, the bigger the multiplier, up to ×5.</p>
       <h3>✨ Specials</h3><p><b>🍲 Golden party pot:</b> starts Owambe Mode. Points are doubled and guests spray naira 💸 that you can catch.<br><b>🧊 Mama's cooler:</b> pulls all the food towards you for a few seconds.<br><b>🎧 DJ pause:</b> slows everything down.<br><b>💃 Dancing aunty:</b> she'll dance past and try to steal your food. Grab it first!<br><b>🙋 Helper friend:</b> another guest sometimes runs in to help you catch.</p>
       <h3>🌙 Three rounds</h3><p>Small chops, then Main course, then Late-night suya. Each round is faster, with new food and new music.</p>
-      <h3>⭐ Signature moves</h3><p>Every guest has their own move. Tap a guest on the pick screen to see theirs.</p>
-      <ul class="moves" id="movesList"></ul>
+      <h3>⭐ Signature moves</h3><p>Every guest has their own secret move. Tap a guest on the pick screen to see theirs, then find out who suits you best.</p>
       <h3>🏆 Leaderboard</h3><p>Your best scores go on the shared leaderboard under your name. The top 3 get 🥇 🥈 🥉, and the highest score this week wears the 👑. Beat your best to unlock hats: 🥳 300, 🕶️ 600, 👨‍🍳 1000, 👑 1500.</p>
     </div>
     <button class="btn" id="howBack">Got it, make we chop!</button>
@@ -286,7 +285,7 @@ function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=scor
   logPlay(why);
   const ask=score>0&&!hasName();if(ask){pendingSave=true;$('nm2').value='';$('nameRow').hidden=false;$('saveMsg').textContent='Add your name so your score shows on the leaderboard.'}else{$('nameRow').hidden=true;submit()}
   setTimeout(()=>{$('over').hidden=false;(ask&&matchMedia('(pointer:fine)').matches?$('nm2'):$('again')).focus()},500);draw()}
-$('saveName').onclick=saveWithName;$('howBtn').onclick=()=>{const ul=$('movesList');if(!ul.children.length)for(const a of AV){const k=PERK_OF[a.id];if(!k)continue;const li=document.createElement('li'),b=document.createElement('b');b.textContent=`${a.name}: ${PERKS[k][0]}. `;li.append(b,PERKS[k][1]);ul.append(li)}$('title').hidden=true;$('howOv').hidden=false;$('howOv').scrollTop=0};$('howBack').onclick=()=>{$('howOv').hidden=true;$('title').hidden=false};$('nm2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveWithName()}});$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
+$('saveName').onclick=saveWithName;$('howBtn').onclick=()=>{$('title').hidden=true;$('howOv').hidden=false;$('howOv').scrollTop=0};$('howBack').onclick=()=>{$('howOv').hidden=true;$('title').hidden=false};$('nm2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveWithName()}});$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
 function shareCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,'#ffb27a');gr.addColorStop(1,'#ffe8b0');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
   for(let x=0,i=0;x<1080;x+=60,i++){g.fillStyle=i%2?'#ffd23f':'#fff';g.fillRect(x,0,60,30);g.beginPath();g.arc(x+30,30,30,0,Math.PI);g.fill()}
@@ -367,7 +366,7 @@ function loop(now){if(st!=='play')return;const dt=Math.min(.05,(now-last)/1000);
 function update(dt){t+=dt;const s=sc();
   // move
   const sp=W*1.5*(perk('speed')?1.3:1);if(keys.left)px-=sp*dt;if(keys.right)px+=sp*dt;
-  if(tx!==null)px+=(tx-px)*Math.min(1,dt*16);
+  if(tx!==null)px+=(tx-px)*Math.min(1,dt*(perk('speed')?26:16));
   px=Math.min(Math.max(px,40*s*grow),W-40*s*grow);
   // timers
   hunger-=(6+t*.07)*dt*(feast?.4:1)*(slow?.6:1)*(perk('sweet')?.85:1);caneCD=Math.max(0,caneCD-dt);safeT=Math.max(0,safeT-dt);zoboCD=Math.max(0,zoboCD-dt);
