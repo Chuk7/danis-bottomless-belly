@@ -79,6 +79,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lb li::before{content:counter(r);font-weight:700;width:1.4em;opacity:.6}
 .lb .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .g{font-size:12px;opacity:.65}.lb b{font-variant-numeric:tabular-nums}
 .lb li.me{outline:2px solid var(--pink)}
+.ov#howOv{justify-content:flex-start}.howto{max-width:420px;width:100%;text-align:left;display:grid;gap:6px}.howto h3{margin:10px 0 0;font-size:19px}.howto p{max-width:none;font-size:15.5px;line-height:1.4;text-wrap:pretty}.moves{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14.5px}.moves li{background:var(--panel);border-radius:10px;padding:6px 10px}.moves b{display:inline}
 .lb li:nth-child(1)::before{content:'🥇';opacity:1}.lb li:nth-child(2)::before{content:'🥈';opacity:1}.lb li:nth-child(3)::before{content:'🥉';opacity:1}
 .lb li:nth-child(1){background:linear-gradient(90deg,#ffe27a66,var(--panel) 70%);font-weight:600}.lb li:nth-child(2){background:linear-gradient(90deg,#d9dde666,var(--panel) 70%)}.lb li:nth-child(3){background:linear-gradient(90deg,#e8a86a55,var(--panel) 70%)}
 .msg{font-size:13px;opacity:.75;margin:0}
@@ -99,7 +100,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <h2>Fufu <em>Hero</em></h2>
     <p class="ed">Dani's Bottomless Belly edition</p>
     <p>Dani and the Abuj Connect crew don chop. Dem go still chop again. Pick your person, catch the jollof, puff-puff and banga before the belly meter empty, and dodge the slippers.</p>
-    <div class="row"><button class="btn" id="play">Pick who go chop</button><button class="btn alt" id="lbBtn">Leaderboard</button></div>
+    <div class="row"><button class="btn" id="play">Pick who go chop</button><button class="btn alt" id="lbBtn">Leaderboard</button><button class="btn alt" id="howBtn">How to play</button></div>
     <div class="how"><span>Drag, tap or use ← → (A / D) to move</span><span>Golden party pot starts Owambe Mode · P pauses</span><span style="opacity:.7">We count anonymous play stats: device, browser and country.</span></div>
   </div>
   <div class="ov" id="pick" hidden>
@@ -109,6 +110,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="hats" id="hats" role="group" aria-label="Pick a party hat"></div>
     <input class="nm" id="nm" maxlength="16" placeholder="Your name for the leaderboard" aria-label="Your name for the leaderboard" autocomplete="nickname">
     <button class="btn" id="go">Start chopping</button>
+  </div>
+  <div class="ov" id="howOv" hidden>
+    <h2>How to <em>play</em></h2>
+    <div class="howto">
+      <h3>🕹️ Moving</h3><p>Drag or tap on the screen to slide your guest left and right. On a computer use ← → or A / D. Tap ⏸ (or P) to pause.</p>
+      <h3>🍛 Catch the food</h3><p>Catch jollof, puff-puff, suya, fufu and friends. Every plate is points and fills the <b>belly meter</b>. If the belly meter runs empty, the game ends.</p>
+      <h3>🩴 Dodge the junk</h3><p>Slippers, socks, keys, phones, sponges and alarm clocks are not food. Each one you catch costs a heart ❤️. Lose all your hearts and it's game over.</p>
+      <h3>🔥 Combos</h3><p>Catch food in a row without touching junk to build a combo. The longer the combo, the bigger the multiplier, up to ×5.</p>
+      <h3>✨ Specials</h3><p><b>🍲 Golden party pot:</b> starts Owambe Mode. Points are doubled and guests spray naira 💸 that you can catch.<br><b>🧊 Mama's cooler:</b> pulls all the food towards you for a few seconds.<br><b>🎧 DJ pause:</b> slows everything down.<br><b>💃 Dancing aunty:</b> she'll dance past and try to steal your food. Grab it first!<br><b>🙋 Helper friend:</b> another guest sometimes runs in to help you catch.</p>
+      <h3>🌙 Three rounds</h3><p>Small chops, then Main course, then Late-night suya. Each round is faster, with new food and new music.</p>
+      <h3>⭐ Signature moves</h3><p>Every guest has their own move. Tap a guest on the pick screen to see theirs.</p>
+      <ul class="moves" id="movesList"></ul>
+      <h3>🏆 Leaderboard</h3><p>Your best scores go on the shared leaderboard under your name. The top 3 get 🥇 🥈 🥉, and the highest score this week wears the 👑. Beat your best to unlock hats: 🥳 300, 🕶️ 600, 👨‍🍳 1000, 👑 1500.</p>
+    </div>
+    <button class="btn" id="howBack">Got it, make we chop!</button>
   </div>
   <div class="ov" id="board" hidden>
     <h2>Top chops</h2>
@@ -270,7 +286,7 @@ function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=scor
   logPlay(why);
   const ask=score>0&&!hasName();if(ask){pendingSave=true;$('nm2').value='';$('nameRow').hidden=false;$('saveMsg').textContent='Add your name so your score shows on the leaderboard.'}else{$('nameRow').hidden=true;submit()}
   setTimeout(()=>{$('over').hidden=false;(ask&&matchMedia('(pointer:fine)').matches?$('nm2'):$('again')).focus()},500);draw()}
-$('saveName').onclick=saveWithName;$('nm2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveWithName()}});$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
+$('saveName').onclick=saveWithName;$('howBtn').onclick=()=>{const ul=$('movesList');if(!ul.children.length)for(const a of AV){const k=PERK_OF[a.id];if(!k)continue;const li=document.createElement('li'),b=document.createElement('b');b.textContent=`${a.name}: ${PERKS[k][0]}. `;li.append(b,PERKS[k][1]);ul.append(li)}$('title').hidden=true;$('howOv').hidden=false;$('howOv').scrollTop=0};$('howBack').onclick=()=>{$('howOv').hidden=true;$('title').hidden=false};$('nm2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();saveWithName()}});$('play').onclick=openPick;$('go').onclick=start;$('again').onclick=start;$('change').onclick=openPick;$('lbBtn').onclick=()=>{$('title').hidden=true;$('board').hidden=false;renderLB()};$('back').onclick=()=>{$('board').hidden=true;$('title').hidden=false};$('resume').onclick=()=>pause(false);
 function shareCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,'#ffb27a');gr.addColorStop(1,'#ffe8b0');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
   for(let x=0,i=0;x<1080;x+=60,i++){g.fillStyle=i%2?'#ffd23f':'#fff';g.fillRect(x,0,60,30);g.beginPath();g.arc(x+30,30,30,0,Math.PI);g.fill()}
@@ -615,7 +631,7 @@ addEventListener('faces',()=>{drawCards();if(st!=='play')draw()});
 function renderHats(){const be=bestEver();$('hats').innerHTML=HATS.map(h=>{const ok=be>=h.at;return`<button class="hat" data-h="${h.id}" aria-pressed="${hat===h.id}" ${ok?'':'disabled'}><b>${ok?h.e:'🔒'}</b>${ok?h.name:h.at+' pts'}</button>`}).join('');
   for(const b of $('hats').children)b.onclick=()=>{hat=b.dataset.h;try{localStorage.setItem('dbl-hat',hat)}catch(e){}renderHats()}}
 function showPerk(a=A){$('perkInfo').textContent=`${a.name}'s move: ${PERKS[a.perk][0]}. ${PERKS[a.perk][1]}`}
-function openPick(){flushSave();renderHats();showPerk();st='pick';for(const o of ['title','over','board','shareOv'])$(o).hidden=true;$('pick').hidden=false;$('nm').focus({preventScroll:true})}
+function openPick(){flushSave();renderHats();showPerk();st='pick';for(const o of ['title','over','board','shareOv','howOv'])$(o).hidden=true;$('pick').hidden=false;$('nm').focus({preventScroll:true})}
 const pname=()=>{const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16)||'Guest';try{localStorage.setItem('dbl-name',n)}catch(e){}return n};
 // Hosted build: paste your Supabase project URL and anon (public) key here. Leave empty inside Claude.
 const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
