@@ -177,7 +177,7 @@ function buildSprites(size){for(const k in DRAW){const c=document.createElement(
   const pc=document.getElementById('plate');X=pc.getContext('2d');X.setTransform(1,0,0,1,48,48);X.clearRect(-48,-48,96,96);DRAW.jollof(88)}
 let W=0,H=0,dpr=1,ground=0;
 let st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
-let belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
+let lastJunk='',startedOnce=false,belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
 let best=0;try{best=+localStorage.getItem('dbl-best')||0}catch(e){}
 let muted=false;try{muted=localStorage.getItem('dbl-mute')==='1'}catch(e){}
 const setBest=()=>{$('bestTop').textContent='Best '+best};setBest();
@@ -230,7 +230,7 @@ $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('dbl-mute',muted?'1
 $('musicBtn').onclick=()=>{initAudio();musicOn=!musicOn;try{localStorage.setItem('dbl-music',musicOn?'1':'0')}catch(e){}updMute();music(musicOn&&st==='play')};
 const updMute=()=>{$('mute').textContent=muted?'FX ×':'FX';$('mute').setAttribute('aria-label',muted?'Sound effects off':'Sound effects on');$('musicBtn').textContent=musicOn?'♫':'♫ ×';$('musicBtn').setAttribute('aria-label',musicOn?'Music on':'Music off')};updMute();
 
-function start(){initAudio();sfx.start();music(true);
+function start(){if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
   st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;cash=0;cool=0;slow=0;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hearts=3;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
   for(const o of ['title','over','paused','pick','board','shareOv'])$(o).hidden=true;say('Wetin we dey chop?');last=performance.now();requestAnimationFrame(loop)}
 function pause(on){if(on&&st==='play'){st='pause';$('paused').hidden=false;music(false)}else if(!on&&st==='pause'){st='play';$('paused').hidden=true;music(true);last=performance.now();requestAnimationFrame(loop)}}
@@ -267,9 +267,9 @@ let dls=null,cardBlob=null;(async()=>{try{if(window.claude&&claude.use)dls=await
 $('dlBtn').onclick=async()=>{if(!cardBlob)return;const fn='dani-bottomless-belly.png';
   if(dls){try{await dls.save({filename:fn,data:cardBlob});$('shareHint').textContent='Saved! Post it in the group chat.'}catch(e){$('shareHint').textContent=e&&e.code==='declined'?'No wahala, it was not saved.':'Saving is not available here. Long-press or right-click the picture to save it.'}}
   else{const a=document.createElement('a');a.href=$('shareImg').src;a.download=fn;document.body.appendChild(a);a.click();a.remove()}};
-$('shareBtn').onclick=()=>{const c=shareCard(),url=c.toDataURL('image/png');$('shareImg').src=url;
+$('shareBtn').onclick=()=>{logEvent('share');const c=shareCard(),url=c.toDataURL('image/png');$('shareImg').src=url;
   c.toBlob(bl=>{cardBlob=bl;const f=bl&&new File([bl],'dani-bottomless-belly.png',{type:'image/png'});
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Fufu Hero",text:`${pname()} chopped ${eaten} plates for ${score} points!`}).catch(()=>{});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:"Fufu Hero",text:`${pname()} chopped ${eaten} plates for ${score} points! Can you chop pass me? ${shareURL()}`}).catch(()=>{});
     $('over').hidden=true;$('shareOv').hidden=false})};
 $('shareBack').onclick=()=>{$('shareOv').hidden=true;$('over').hidden=false};
 $('pauseBtn').onclick=()=>pause(st==='play');
@@ -350,7 +350,7 @@ function update(dt){t+=dt;const s=sc();
       if(it.pw){if(it.pw==='cool'){cool=5;say("Mama's cooler! Everything come to me!")}else{slow=5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
       if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2;score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
       if(it.junk&&perk('cane')&&!caneCD){caneCD=8;it.done=0;it.vy=-420*s;it.vx=(it.x<px?-1:1)*260*s;it.knock=1;pop(px,my-50*s,'Waka! Stick don knock am!','#6a3a1a');sfx.combo();continue}
-      if(it.junk){growT=Math.max(1,growT-.12);hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
+      if(it.junk){growT=Math.max(1,growT-.12);lastJunk=it.e;hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
       else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),g=it.pts*m;score+=g;hunger=Math.min(100,hunger+(it.gold?40:9));chew=.35;sfx.nom(combo);
         pop(it.x,my-36*s,`+${g} ${it.name}`,feast?'#ff9f1a':'#2c9a4b');crumbs(px,my,6,'#ffb54a');
         if(it.gold){feast=perk('owambe')?10:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
@@ -590,10 +590,14 @@ function envInfo(){const ua=navigator.userAgent||'',tz=(()=>{try{return Intl.Dat
   const coarse=matchMedia('(pointer:coarse)').matches,mn=Math.min(screen.width,screen.height),device=ipad||(coarse&&mn>=600)?'tablet':coarse?'phone':'computer';
   const m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/),model=m&&m[1]!=='K'?m[1].slice(0,30):ipad?'iPad':/iPhone/.test(ua)?'iPhone':'';
   let ref='';try{ref=new URLSearchParams(location.search).get('from')||(document.referrer?new URL(document.referrer).hostname:'')}catch(e){}
-  return{device,browser,os,model,tz,country:TZC[tz]||(tz?tz.split('/').pop().replace(/_/g,' '):''),lang:(navigator.language||'').slice(0,12),screen:`${screen.width}x${screen.height}`,ref:ref.slice(0,40)}}
+  return{device,browser,os,model,tz,country:TZC[tz]||(tz&&tz.includes('/')&&!tz.startsWith('Etc')?tz.split('/').pop().replace(/_/g,' '):''),lang:(navigator.language||'').slice(0,12),screen:`${screen.width}x${screen.height}`,ref:ref.slice(0,40)}}
+const shareURL=()=>location.origin+location.pathname+'?from=share';
+function playerId(){let pid='';try{pid=localStorage.getItem('dbl-pid')||'';if(!pid){pid=Math.random().toString(36).slice(2,12);localStorage.setItem('dbl-pid',pid)}}catch(e){}return pid}
+function logEvent(kind){if(!supaOn())return;const e=envInfo();supa('events',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player:playerId(),kind,ref:e.ref,device:e.device,country:e.country,at:Date.now()})}).catch(()=>{})}
+setTimeout(()=>logEvent('open'),0);
 function logPlay(why){if(!supaOn())return;let pid='';try{pid=localStorage.getItem('dbl-pid')||'';if(!pid){pid=Math.random().toString(36).slice(2,12);localStorage.setItem('dbl-pid',pid)}}catch(e){}
-  const base={player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat},env=envInfo(),post=b=>supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...b,at:Date.now()})});
-  post({...base,...env}).catch(()=>post({...base,device:env.device}).catch(()=>{}))}
+  const base={player:pid,name:pname(),avatar:A.id,avatar_name:A.name,score,eaten,best_combo:bestCombo,round:rnd+1,secs:Math.round(t),ended_by:why,hat,perk:A.perk,killer:why==='junk'?lastJunk:''},env=envInfo(),post=b=>supa('plays',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({...b,at:Date.now()})});
+  const {perk,killer,...core}=base;post({...base,...env}).catch(()=>post({...core,...env})).catch(()=>post({...core,device:env.device})).catch(()=>{})}
 function supaLoad(){return Promise.all([supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=score.desc&limit=10'),supa('scores?select=name,score,eaten,avatar,avatarName:avatar_name,at&order=at.desc&limit=300')])
   .then(([a,b])=>{top=a;recent=b;lbState='online';renderLB()}).catch(()=>{if(lbState!=='online'){lbState='local';renderLB()}})}
 if(supaOn()){lbState='loading';renderLB();supaLoad();setInterval(()=>{if(st!=='play')supaLoad()},30000)}
