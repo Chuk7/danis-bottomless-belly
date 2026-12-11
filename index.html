@@ -419,13 +419,16 @@ const AV=[
  {id:'ultimate',name:'Ultimate',skin:'#8a5a3c',hair:'fila',hc:'#a07a52',outfit:'kaftan',emb:'#d9b45a',tc:'#ecebe4',c:['#f6f4ee','#ecebe4','#c9b79a','#f6f4ee'],pat:'none'},
  {id:'chukwudi',name:'Chukwudi',skin:'#7a4b30',hair:'fila',hc:'#2a2a32',glasses:1,outfit:'kaftan',tc:'#5a2766',c:['#6e3480','#5a2766','#c79ad3','#5a2766'],pat:'none'},
  {id:'grace',name:'Grace',skin:'#6b4028',hair:'bun',glasses:2,outfit:'top',neck:'strap',tc:'#1d1d24',c:['#7a1a30','#1d1d24','#9a2a44','#9a2a44'],pat:'none'},
+ {id:'chuks',name:'Chuks',skin:'#6b4028',hair:'fila',hc:'#1d1d26',beard:1,outfit:'kaftan',tc:'#3a4f86',c:['#3a4fb0','#2a3a8a','#5f74d0','#2a3a8a'],pat:'none'},
+ {id:'sandi',name:'Sandi',skin:'#5e3824',hair:'long',hc:'#1d0e08',outfit:'gown',neck:'strap',c:['#e2b324','#b88a12','#f2cf55','#f2cf55'],pat:'none'},
+ {id:'chetachi',name:'Chetachi',skin:'#5a3522',hair:'short',beard:1,outfit:'kaftan',emb:'#c9a24a',tc:'#16161a',c:['#1d1d22','#121216','#3a3a44','#121216'],pat:'none'},
  {id:'cherish',name:'Cherish',skin:'#5e3824',hair:'long',hc:'#2a160f',band:1,outfit:'gown',sl:'#1f2a5a',c:['#1f2a5a','#141c40','#e8ecff','#ffffff'],pat:'circles'}
 ];
 const PERKS={owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 8 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
   gele:['Gele respect','Aunty respects your gele and won\'t steal your food.'],shades:['Sharp eyes','Junk falls slower, so you see it coming.'],sweet:['Slow burner','Belly meter drains more slowly.'],
   combo:['Combo king','Combo multiplier climbs every 4 catches, not 5.'],speed:['Quick legs','Moves 30% faster.'],lucky:['Lucky guest','Power-ups and party pots fall more often.']};
 const PERK_OF={dani:'owambe',krypted:'cane',akin:'cane',ehiz:'sleeves',wizi:'sleeves',jonos:'gele',ayoola:'gele',lillian:'gele',atos:'shades',beloved:'shades',chukwudi:'shades',
-  grace:'combo',sesan:'combo',exact:'combo',judith:'sweet',ife:'sweet',cherish:'sweet',modupe:'speed',jessica:'speed',dora:'speed',tunecci:'lucky',vicky:'lucky',eleojo:'lucky',ultimate:'lucky'};
+  grace:'combo',sesan:'combo',exact:'combo',judith:'sweet',ife:'sweet',cherish:'sweet',modupe:'speed',jessica:'speed',dora:'speed',tunecci:'lucky',vicky:'lucky',eleojo:'lucky',ultimate:'lucky',chuks:'combo',sandi:'speed',chetachi:'sweet'};
 for(const a of AV){a.perk=PERK_OF[a.id]||'sweet';a.tag=PERKS[a.perk][0]}
 const perk=k=>A.perk===k,cstep=()=>perk('combo')?4:5;
 for(const a of AV)if(a.face){const im=new Image();im.onload=()=>{a.img=im;window.dispatchEvent(new Event('faces'))};im.src=a.face}
@@ -510,6 +513,7 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
     g.restore();return}
   if(A.band){g.fillStyle='#e0442e';g.fillRect(S(-27),hy-S(20),S(54),S(4));for(let i=-3;i<=3;i++)el(i*S(7.5),hy-S(18),S(2.2),S(2.2),0,'#ff8a6b')}
   // face
+  if(A.beard){g.fillStyle='#1d0e08';g.beginPath();g.moveTo(S(-21),hy+S(2));g.quadraticCurveTo(S(-20),hy+S(24),0,hy+S(25));g.quadraticCurveTo(S(20),hy+S(24),S(21),hy+S(2));g.quadraticCurveTo(S(15),hy+S(15),0,hy+S(17));g.quadraticCurveTo(S(-15),hy+S(15),S(-21),hy+S(2));g.fill()}
   el(S(-16),hy+S(6),S(5),S(5),0,'#ff8a9a77');el(S(16),hy+S(6),S(5),S(5),0,'#ff8a9a77');
   g.strokeStyle='#1d0e08';g.fillStyle='#1d0e08';g.lineWidth=S(2.6);
   for(const d of [-1,1]){const ex=d*S(10),ey=hy-S(3);g.beginPath();
