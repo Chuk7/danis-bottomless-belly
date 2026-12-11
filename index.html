@@ -186,7 +186,7 @@ function buildSprites(size){for(const k in DRAW){const c=document.createElement(
   const pc=document.getElementById('plate');X=pc.getContext('2d');X.setTransform(1,0,0,1,48,48);X.clearRect(-48,-48,96,96);DRAW.jollof(88)}
 let W=0,H=0,dpr=1,ground=0;
 let st='title',t=0,last=0,score=0,eaten=0,combo=0,bestCombo=0,hearts=3,hunger=100,spawnT=0,feast=0,shake=0,chew=0,ouch=0,quip=null,items=[],fx=[],stars=[];
-let lastJunk='',startedOnce=false,belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
+let elderUsed=false,lastJunk='',startedOnce=false,belly=0,helper=null,helperT=22,rnd=0,banner=null,caneCD=0,cash=0,cool=0,slow=0,aunty=null,auntyT=18,grow=1,growT=1,px=0,tx=null,keys={left:false,right:false};
 let best=0;try{best=+localStorage.getItem('dbl-best')||0}catch(e){}
 let muted=false;try{muted=localStorage.getItem('dbl-mute')==='1'}catch(e){}
 const setBest=()=>{$('bestTop').textContent='Best '+best};setBest();
@@ -240,7 +240,7 @@ $('musicBtn').onclick=()=>{initAudio();musicOn=!musicOn;try{localStorage.setItem
 const updMute=()=>{$('mute').textContent=muted?'FX ×':'FX';$('mute').setAttribute('aria-label',muted?'Sound effects off':'Sound effects on');$('musicBtn').textContent=musicOn?'♫':'♫ ×';$('musicBtn').setAttribute('aria-label',musicOn?'Music on':'Music off')};updMute();
 
 function start(){if(!startedOnce){startedOnce=true;logEvent('start')}lastJunk='';initAudio();sfx.start();music(true);
-  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;cash=0;cool=0;slow=0;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hearts=3;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
+  st='play';rnd=0;banner={s:ROUNDS[0].n,sub:ROUNDS[0].sub,t:2.4};caneCD=0;cash=0;cool=0;slow=0;hearts=perk('heart')?4:3;elderUsed=false;belly=0;helper=null;helperT=20+Math.random()*8;setTempo();aunty=null;auntyT=16+Math.random()*6;grow=1;growT=1;t=0;score=0;eaten=0;combo=0;bestCombo=0;hearts=3;hunger=100;spawnT=.6;feast=0;items=[];fx=[];quip=null;px=W/2;tx=null;
   for(const o of ['title','over','paused','pick','board','shareOv'])$(o).hidden=true;say('Wetin we dey chop?');last=performance.now();requestAnimationFrame(loop)}
 function pause(on){if(on&&st==='play'){st='pause';$('paused').hidden=false;music(false)}else if(!on&&st==='pause'){st='play';$('paused').hidden=true;music(true);last=performance.now();requestAnimationFrame(loop)}}
 function end(why){st='over';music(false);sfx.over();const be0=bestEver(),nb=score>best;if(nb){best=score;try{localStorage.setItem('dbl-best',best)}catch(e){}setBest()}
@@ -303,12 +303,12 @@ const pick=l=>l[Math.random()*l.length|0];
 const AUNTY=['Aunty don chop am!','Aunty, na my own!','Aunty no dey play!','Aunty collect am!','Aunty dey dance AND chop!'];
 const AUNTYQ=['Aunty don land! Guard your plate!','Na Aunty Ngozi! Move!','Aunty dey dance come!','Ehn ehn, Aunty wan chop my food!'];
 const AUNTY_AV={id:'aunty',name:'Aunty',skin:'#6b4028',hair:'gele',hc:'#ffb020',outfit:'wrapper',puff:1,beads:1,c:['#d4237a','#a3185c','#ffd23f','#ffe28a'],pat:'floral'};
-function updHelper(dt,s){if(!helper){if(t>15&&(helperT-=dt)<=0){const pool=AV.filter(v=>v.id!==A.id),a=pool[Math.random()*pool.length|0],d=px<W/2?1:-1;helper={a,x:d>0?W+60*s:-60*s,t:7,ate:0,chew:0,dir:-d};say(pick([`${a.name} don come help!`,`${a.name}, abeg help me chop!`,`See ${a.name}! Reinforcement!`]));sfx.feast()}return}
+function updHelper(dt,s){if(!helper){if(t>15&&(helperT-=dt)<=0){const pool=AV.filter(v=>v.id!==A.id),a=pool[Math.random()*pool.length|0],d=px<W/2?1:-1;helper={a,x:d>0?W+60*s:-60*s,t:perk('helper')?11:7,ate:0,chew:0,dir:-d};say(pick([`${a.name} don come help!`,`${a.name}, abeg help me chop!`,`See ${a.name}! Reinforcement!`]));sfx.feast()}return}
   helper.t-=dt;helper.chew=Math.max(0,helper.chew-dt);let tx2;
   if(helper.t>0){const tg=items.filter(it=>!it.junk&&!it.done&&!it.knock&&Math.abs(it.x-px)>70*s).sort((a,b)=>b.y-a.y)[0];tx2=tg?tg.x:(px<W/2?W*.75:W*.25)}
   else tx2=helper.x<W/2?-120*s:W+120*s;
   const v=W*.9*dt;helper.x+=Math.max(-v,Math.min(v,tx2-helper.x));
-  if(helper.t<=0&&(helper.x<-100*s||helper.x>W+100*s)){if(helper.ate)say(`${helper.a.name} chop ${helper.ate} for you!`);helper=null;helperT=28+Math.random()*14}}
+  if(helper.t<=0&&(helper.x<-100*s||helper.x>W+100*s)){if(helper.ate)say(`${helper.a.name} chop ${helper.ate} for you!`);helper=null;helperT=(28+Math.random()*14)*(perk('helper')?.5:1)}}
 function drawHelper(){if(!helper)return;const s=sc()*.85,hy=ground-118*s-8*s;drawChar(ctx,helper.a,helper.x,ground,hy,s,{bob:Math.sin(t*12)*2,arms:Math.sin(t*8)*.5,eyes:helper.chew?'happy':'open',mo:helper.chew?.5:.6});
   ctx.font=`700 ${Math.round(13*sc())}px Fredoka, sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(helper.a.name,helper.x,ground+14);ctx.fillStyle='#2a7de1';ctx.fillText(helper.a.name,helper.x,ground+14)}
 function updAunty(dt,s){if(!aunty){if(t>12&&(auntyT-=dt)<=0){const d=Math.random()<.5?1:-1;aunty={x:d>0?-60*s:W+60*s,d,ate:0,chew:0};say(pick(AUNTYQ))}return}
@@ -327,7 +327,7 @@ const sc=()=>Math.min(1.25,Math.max(.75,H/720));
 function spawn(){const lvl=t/60,s=sc();const r=Math.random();let it;
   const lk=perk('lucky')?1.6:1;
   if(feast&&r<.35)it={cash:1,name:'Naira',pts:25};
-  else if(!feast&&r<.035*lk)it={k:'pot',name:'Party pot',gold:1,pts:50};
+  else if(!feast&&r<.035*lk*(perk('boss')?2:1))it={k:'pot',name:'Party pot',gold:1,pts:50};
   else if(t>6&&!cool&&!slow&&r<.035*lk+.025*lk)it=Math.random()<.5?{pw:'cool',e:'🧊',name:"Mama's cooler"}:{pw:'slow',e:'🎧',name:'DJ pause'};
   else if(!feast&&r<.06*lk+Math.min(.3,.16+lvl*.12)){it={e:JUNK[Math.random()*JUNK.length|0],junk:1}}
   else{const ks=ROUNDS[rnd].f,k=ks[Math.random()*ks.length|0],f=FOOD.find(x=>x[0]===k);it={k:f[0],name:f[1],pts:f[2]}}
@@ -351,22 +351,26 @@ function update(dt){t+=dt;const s=sc();
   spawnT-=sdt;if(spawnT<=0){spawn();spawnT=Math.max(.32,.9-t*.01)*(feast?.45:1)}
   grow+=(growT-grow)*Math.min(1,dt*4);const gs=s*grow,my=mouthY(),reach=(30+(feast?18:0))*gs*(perk('sleeves')?1.3:1);
   for(const it of items){if(it.knock){it.x+=it.vx*dt;it.vy+=900*dt;it.y+=it.vy*dt;it.rot+=12*dt;continue}it.y+=it.vy*sdt;it.rot+=it.vr*sdt;it.x+=Math.sin(t*2+it.sw)*12*sdt;
+    if(perk('magnet')&&!cool&&!it.junk&&!it.done&&!it.pw&&it.y>my-220*gs&&it.y<my&&Math.abs(it.x-px)<150*gs)it.x+=(px-it.x)*Math.min(1,dt*1.6);
     if(cool&&!it.junk&&!it.done&&it.y<my+20*gs){it.x+=(px-it.x)*Math.min(1,dt*4);it.y+=it.vy*sdt*.6}
     if(aunty&&!perk('gele')&&!it.done&&!it.junk&&!it.pw&&!it.cash&&Math.abs(it.x-aunty.x)<34*s&&it.y>mouthY0()-30*s&&it.y<mouthY0()+20*s){it.done=1;aunty.ate++;aunty.chew=.35;pop(aunty.x,mouthY0()-40*s,pick(AUNTY),'#b0306a');crumbs(aunty.x,mouthY0(),5,'#ffb54a');sfx.miss();continue}
     if(helper&&helper.t>0&&!it.done&&!it.junk&&!it.pw&&!it.knock){const hm=ground-118*sc()*.85;if(Math.abs(it.x-helper.x)<34*sc()&&it.y>hm-34*sc()&&it.y<hm+26*sc()){it.done=1;helper.ate++;helper.chew=.35;const g=it.cash?it.pts:it.pts||10;score+=g;eaten+=it.cash?0:1;hunger=Math.min(100,hunger+(it.cash?0:6));sfx.nom(combo);pop(it.x,hm-30*sc(),`+${g} ${helper.a.name}`,'#2a7de1');crumbs(helper.x,hm,5,'#ffb54a');continue}}
     if(!it.done&&Math.abs(it.x-px)<reach+it.sz*.3&&it.y>my-34*gs&&it.y<my+26*gs){it.done=1;
       if(false){}
-      if(it.pw){if(it.pw==='cool'){cool=5;say("Mama's cooler! Everything come to me!")}else{slow=5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
-      if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2;score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
+      if(it.pw){if(it.pw==='cool'){cool=perk('cool')?10:5;say("Mama's cooler! Everything come to me!")}else{slow=perk('dj')?10:5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
+      if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2*(perk('glam')?2:1);score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
+      if(it.junk&&perk('elder')&&!elderUsed){elderUsed=true;pop(px,my-50*s,'Respect your elders! No damage.','#6a3a1a');sfx.combo();continue}
       if(it.junk&&perk('cane')&&!caneCD){caneCD=8;it.done=0;it.vy=-420*s;it.vx=(it.x<px?-1:1)*260*s;it.knock=1;pop(px,my-50*s,'Waka! Stick don knock am!','#6a3a1a');sfx.combo();continue}
       if(it.junk){growT=Math.max(1,growT-.12);lastJunk=it.e;hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
-      else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),g=it.pts*m;score+=g;hunger=Math.min(100,hunger+(it.gold?40:9));chew=.35;sfx.nom(combo);
+      else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018)*(perk('growth')?2:1));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),fm=(perk('sweettooth')&&(it.k==='puff'||it.k==='chinchin')?3:1)*(perk('spicy')&&(it.k==='suya'||it.k==='jollof')?2:1)*(perk('swallow')&&(it.k==='fufu'||it.k==='banga'||it.k==='bole')?2:1),g=it.pts*m*fm+(perk('exact')?5:0);score+=g;hunger=Math.min(100,hunger+(it.gold?40:perk('thirsty')&&it.k==='zobo'?35:perk('heavy')?13:9));
+        if(perk('rainbow')&&combo>0&&combo%25===0&&!feast){feast=7;sfx.feast();say('Rainbow vibes! Owambe Mode!')}
+        if(perk('heal')&&eaten%30===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
         pop(it.x,my-36*s,`+${g} ${it.name}`,feast?'#ff9f1a':'#2c9a4b');crumbs(px,my,6,'#ffb54a');
         if(it.gold){feast=perk('owambe')?10:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
         else if(!quip&&Math.random()<.35){const L=FQ[it.k]&&Math.random()<.5?FQ[it.k]:QUIPS;say(L[Math.random()*L.length|0])}
         else if(combo%cstep()===0)sfx.combo(),pop(px,my-70*s,'Combo x'+Math.min(5,1+Math.floor(combo/cstep())),'#ff4f8b');
         else if(Math.random()<.12&&!quip)say(YUM[Math.random()*YUM.length|0])}}
-    if(!it.done&&it.y>ground+it.sz*.2){it.done=1;if(!it.junk&&!it.pw&&!it.cash){if(combo>=5){pop(it.x,ground-20,'Combo lost','#9a5a3a');sfx.miss()}combo=0;crumbs(it.x,ground,5,'#d9a56a')}}}
+    if(!it.done&&it.y>ground+it.sz*.2){it.done=1;if(!it.junk&&!it.pw&&!it.cash&&!perk('mc')){if(combo>=5){pop(it.x,ground-20,'Combo lost','#9a5a3a');sfx.miss()}combo=0;crumbs(it.x,ground,5,'#d9a56a')}}}
   items=items.filter(it=>!it.done&&it.y<H+60&&it.x>-80&&it.x<W+80);
   for(const f of fx){f.t-=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt}else f.y-=40*dt}
   fx=fx.filter(f=>f.t>0)}
@@ -399,7 +403,7 @@ const AV=[
  {id:'dani',name:'Daniela',tag:'The original',skin:'#6e4128',hair:'crown',outfit:'gown',train:1,puff:1,beads:1,c:['#6e0f22','#4a0815','#e0442e','#c42a55'],pat:'none',neck:'off'},
  {id:'judith',name:'Judith',skin:'#7a4a2e',hair:'long',hc:'#1d0e08',outfit:'gown',sl:'#1d1d22',c:['#4b2385','#33175e','#f0c43a','#ffe28a'],pat:'floral',neck:'off'},
  {id:'ehiz',name:'Ehiz',skin:'#7b4c31',hair:'fez',hc:'#4a2e1e',glasses:1,outfit:'agbada',emb:'#efe6d2',c:['#5a3a24','#2a1a10','#2a1a10','#c9a77a'],pat:'aso'},
- {id:'modupe',name:'Modupe',skin:'#4a2a1a',hair:'long',hc:'#1d0e08',outfit:'twopiece',puff:1,c:['#c8202a','#c8202a','#ff6b6b','#ff6b6b'],pat:'none',neck:'off'},
+ {id:'modupe',name:'Modupe',skin:'#4a2a1a',hair:'long',hc:'#1d0e08',outfit:'twopiece',puff:1,shorts:'#c8202a',c:['#c8202a','#c8202a','#ff6b6b','#ff6b6b'],pat:'none',neck:'off'},
  {id:'jonos',name:'Jonos',skin:'#8a5a3c',hair:'gele',hc:'#c9d0e0',outfit:'wrapper',puff:1,beads:1,c:['#3550a0','#2a4290','#d9c27a','#f0e0a0'],pat:'floral'},
  {id:'jessica',name:'Jessica',skin:'#b07b52',hair:'long',hc:'#5a3a20',outfit:'jumpsuit',c:['#d0202a','#b0161e','#ff6b6b','#ff6b6b'],pat:'none',neck:'strap',wide:1},
  {id:'sesan',name:'Sesan',skin:'#7a4b30',hair:'short',outfit:'top',tc:'#34343e',c:['#f4f4f4','#34343e','#1d1d1d','#8a8a9a'],pat:'panel',pat2:'dots'},
@@ -422,13 +426,20 @@ const AV=[
  {id:'chuks',name:'Chuks',skin:'#6b4028',hair:'fila',hc:'#1d1d26',beard:1,outfit:'kaftan',tc:'#3a4f86',c:['#3a4fb0','#2a3a8a','#5f74d0','#2a3a8a'],pat:'none'},
  {id:'sandi',name:'Sandi',skin:'#5e3824',hair:'long',hc:'#1d0e08',outfit:'gown',neck:'strap',c:['#e2b324','#b88a12','#f2cf55','#f2cf55'],pat:'none'},
  {id:'chetachi',name:'Chetachi',skin:'#5a3522',hair:'short',beard:1,short:1,outfit:'kaftan',emb:'#c9a24a',tc:'#16161a',c:['#1d1d22','#121216','#3a3a44','#121216'],pat:'none'},
- {id:'cherish',name:'Cherish',skin:'#5e3824',hair:'long',hc:'#2a160f',band:1,outfit:'gown',sl:'#1f2a5a',c:['#1f2a5a','#141c40','#e8ecff','#ffffff'],pat:'circles'}
+ {id:'cherish',name:'Cherish',skin:'#5e3824',hair:'long',hc:'#2a160f',band:1,outfit:'dress',bubu:1,tights:'#16161a',sl:'#1f2a5a',c:['#1f2a5a','#141c40','#e8ecff','#ffffff'],pat:'circles'}
 ];
 const PERKS={owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 8 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
   gele:['Gele respect','Aunty respects your gele and won\'t steal your food.'],shades:['Sharp eyes','Junk falls slower, so you see it coming.'],sweet:['Slow burner','Belly meter drains more slowly.'],
-  combo:['Combo king','Combo multiplier climbs every 4 catches, not 5.'],speed:['Quick legs','Moves 30% faster.'],lucky:['Lucky guest','Power-ups and party pots fall more often.']};
-const PERK_OF={dani:'owambe',krypted:'cane',akin:'cane',ehiz:'sleeves',wizi:'sleeves',jonos:'gele',ayoola:'gele',lillian:'gele',atos:'shades',beloved:'shades',chukwudi:'shades',
-  grace:'combo',sesan:'combo',exact:'combo',judith:'sweet',ife:'sweet',cherish:'sweet',modupe:'speed',jessica:'speed',dora:'speed',tunecci:'lucky',vicky:'lucky',eleojo:'lucky',ultimate:'lucky',chuks:'combo',sandi:'speed',chetachi:'sweet'};
+  combo:['Combo king','Combo multiplier climbs every 4 catches, not 5.'],speed:['Quick legs','Moves 30% faster.'],lucky:['Lucky guest','Power-ups fall more often.'],
+  elder:['Respect your elders','The first piece of junk each game does no damage.'],dj:['DJ\'s favourite','DJ pause lasts 10 seconds, not 5.'],magnet:['Food magnet','Nearby food drifts towards you.'],
+  sweettooth:['Sweet tooth','Puff-puff and chin chin are worth triple.'],heavy:['Big appetite','Every plate fills the belly meter more.'],mc:['On the mic','Missing food doesn\'t break your combo. Only junk does.'],
+  boss:['Party planner','Golden party pots fall twice as often.'],spicy:['Pepper lover','Suya and jollof are worth double.'],cool:['Cooler keeper','Mama\'s cooler lasts 10 seconds, not 5.'],
+  exact:['Exact catch','+5 bonus points on every catch.'],heart:['Big heart','Starts with 4 hearts instead of 3.'],growth:['Growth spurt','Grows twice as fast, so the catch zone widens sooner.'],
+  rainbow:['Rainbow vibes','Every 25-catch combo starts Owambe Mode.'],glam:['Money magnet','Sprayed naira is worth double.'],swallow:['Swallow master','Fufu, starch and bole are worth double.'],
+  helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly meter by a lot.'],heal:['Second wind','Every 30 plates wins back a heart.']};
+const PERK_OF={dani:'owambe',krypted:'cane',ehiz:'sleeves',jonos:'gele',atos:'shades',judith:'sweet',grace:'combo',modupe:'speed',tunecci:'lucky',
+  akin:'elder',ayoola:'dj',beloved:'magnet',cherish:'sweettooth',chetachi:'heavy',chuks:'mc',chukwudi:'boss',dora:'spicy',eleojo:'cool',exact:'exact',ife:'heart',jessica:'growth',
+  lillian:'rainbow',sandi:'glam',sesan:'swallow',ultimate:'helper',vicky:'thirsty',wizi:'heal'};
 for(const a of AV){a.perk=PERK_OF[a.id]||'sweet';a.tag=PERKS[a.perk][0]}
 const perk=k=>A.perk===k,cstep=()=>perk('combo')?4:5;
 for(const a of AV)if(a.face){const im=new Image();im.onload=()=>{a.img=im;window.dispatchEvent(new Event('faces'))};im.src=a.face}
@@ -459,7 +470,8 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
     const gr=g.createLinearGradient(0,hy+S(30),0,b);gr.addColorStop(0,fill);gr.addColorStop(1,shade(fill));g.fillStyle=gr;g.fill(pp);pat(g,k,c,S(-46),hy+S(30),S(92),b-hy-S(30),pp);const lg=g.createLinearGradient(S(-40),0,S(40),0);lg.addColorStop(0,'#ffffff30');lg.addColorStop(.35,'#ffffff00');lg.addColorStop(.7,'#00000000');lg.addColorStop(1,'#00000045');g.fillStyle=lg;g.fill(pp)};
   g.save();g.translate(x,0);el(0,b+4,S(34),S(7),0,'#0003');g.translate(0,o.bob||0);
   // legs: trousers or skin
-  g.lineCap='round';g.strokeStyle=tr?(A.tc||c[1]):sk;g.lineWidth=S(tr?(A.wide?14:10):7);g.beginPath();g.moveTo(S(-9),b-S(44));g.lineTo(S(-10),b-S(6));g.moveTo(S(9),b-S(44));g.lineTo(S(10),b-S(6));g.stroke();
+  g.lineCap='round';g.strokeStyle=tr?(A.tc||c[1]):(A.tights||sk);g.lineWidth=S(tr?(A.wide?14:10):7);g.beginPath();g.moveTo(S(-9),b-S(44));g.lineTo(S(-10),b-S(6));g.moveTo(S(9),b-S(44));g.lineTo(S(10),b-S(6));g.stroke();
+  if(A.shorts){g.strokeStyle=A.shorts;g.lineWidth=S(12);g.lineCap='butt';g.beginPath();g.moveTo(S(-9),b-S(46));g.lineTo(S(-9.5),b-S(31));g.moveTo(S(9),b-S(46));g.lineTo(S(9.5),b-S(31));g.stroke();g.lineCap='round'}
   if(A.pat2==='dots'&&tr){const lp=new Path2D();lp.rect(S(-15),b-S(44),S(30),S(38));pat(g,'dots',['',c[1],c[3],c[3]],S(-16),b-S(44),S(32),S(40),lp)}
   g.fillStyle=tr?'#3a2414':'#ffc53d';g.beginPath();g.ellipse(S(-12),b-S(4),S(9),S(5),0,0,7);g.ellipse(S(12),b-S(4),S(9),S(5),0,0,7);g.fill();
   // arms
@@ -475,7 +487,7 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
    case 'gown':if(A.train){g.fillStyle=c[1];g.beginPath();g.moveTo(S(10),b-S(30));g.quadraticCurveTo(S(40),b-S(6),S(58),b+S(2));g.lineTo(S(10),b+S(2));g.closePath();g.fill()}
      body([[S(-15),T],[S(15),T],[S(20),b-S(40)],[S(28),b-S(2)],[0,b+S(2),S(-28),b-S(2)],[S(-20),b-S(40)]],c[0],A.pat);
      if(!A.pat||A.pat==='none'){el(S(-6),T+S(30),S(3),S(16),.1,'#ffffff22')}break;
-   case 'dress':body([[S(-14),T],[S(14),T],[S(28),b-S(34)],[0,b-S(28),S(-28),b-S(34)]],c[0],A.pat);break;
+   case 'dress':{const dw=A.bubu?36:28,dl=A.bubu?24:34;body([[S(-14),T],[S(14),T],[S(dw),b-S(dl)],[0,b-S(dl-6),S(-dw),b-S(dl)]],c[0],A.pat)}break;
    case 'short':for(const d of [-1,1])el(d*S(16),T+S(4),S(9),S(8),0,c[0]);body([[S(-13),T],[S(13),T],[S(30),b-S(42)],[0,b-S(36),S(-30),b-S(42)]],c[0],A.pat);break;
    case 'twopiece':body([[S(-15),T],[S(15),T],[S(14),T+S(22)],[S(-14),T+S(22)]],c[0],A.pat);body([[S(-15),T+S(24)],[S(15),T+S(24)],[S(19),b-S(44)],[S(-19),b-S(44)]],c[1],A.pat);break;
    case 'jumpsuit':body([[S(-15),T],[S(15),T],[S(17),b-S(46)],[S(24),b-S(6)],[S(3),b-S(6)],[0,b-S(40)],[S(-3),b-S(6)],[S(-24),b-S(6)],[S(-17),b-S(46)]],c[0],A.pat);break;
@@ -544,7 +556,7 @@ function hud(){const s=sc();ctx.save();ctx.translate(0,16);ctx.textBaseline='top
   ctx.fillStyle=ink;ctx.font=`700 ${Math.round(34*s)}px Fredoka, sans-serif`;ctx.fillText(score,16,14);
   const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1);ctx.font=`700 ${Math.round(15*s)}px Fredoka, sans-serif`;
   ctx.fillStyle=m>1?'#ff4f8b':ink;ctx.fillText(combo?`${combo} in a row · x${m}`:'Catch the food!',16,16+36*s);
-  ctx.textAlign='right';ctx.font=`${Math.round(24*s)}px sans-serif`;ctx.fillText('❤️'.repeat(Math.max(0,hearts))+'🤍'.repeat(3-Math.max(0,hearts)),W-14,14);
+  ctx.textAlign='right';ctx.font=`${Math.round(24*s)}px sans-serif`;ctx.fillText('❤️'.repeat(Math.max(0,hearts))+'🤍'.repeat(Math.max(0,(perk('heart')?4:3)-Math.max(0,hearts))),W-14,14);
   // snack meter
   const bw=Math.min(180,W*.4),bx=W-14-bw,by=20+30*s;ctx.fillStyle='#0002';rr(bx,by,bw,14,7);ctx.fill();
   const low=hunger<25;ctx.fillStyle=feast?`hsl(${t*300%360} 90% 55%)`:low?(Math.sin(t*14)>0?'#e8473b':'#ff8a5c'):'#2fbf5f';rr(bx,by,Math.max(8,bw*hunger/100),14,7);ctx.fill();
