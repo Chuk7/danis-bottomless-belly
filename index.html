@@ -372,6 +372,7 @@ function update(dt){t+=dt;const s=sc();
   fx=fx.filter(f=>f.t>0)}
 
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+let clothC=null,clothKey='';
 function bg(){const n=night();const g=ctx.createLinearGradient(0,0,0,ground);
   if(n){g.addColorStop(0,'#1b1236');g.addColorStop(1,'#4a2a6e')}else{g.addColorStop(0,'#ffb27a');g.addColorStop(1,'#ffe8b0')}
   ctx.fillStyle=g;ctx.fillRect(0,0,W,ground);
@@ -383,8 +384,10 @@ function bg(){const n=night();const g=ctx.createLinearGradient(0,0,0,ground);
   ctx.fillStyle=n?'#2e1f55':'#ffcf8a';ctx.beginPath();ctx.moveTo(0,ground);for(let x=0;x<=W;x+=20)ctx.lineTo(x,ground-30-Math.sin(x/70)*14);ctx.lineTo(W,ground);ctx.fill();
   ctx.fillStyle=ctx.strokeStyle=n?'#22163f':'#e0a060';ctx.lineWidth=6;for(const [fx,fh] of [[.1,.32],[.9,.26]]){const x=fx*W,top=ground-fh*ground;ctx.beginPath();ctx.moveTo(x,ground-20);ctx.quadraticCurveTo(x+14,(ground+top)/2,x+6,top);ctx.stroke();for(let a=0;a<6;a++){ctx.beginPath();ctx.ellipse(x+6+Math.cos(a*1.05)*22,top+Math.sin(a*1.05)*8,26,7,a*1.05,0,7);ctx.fill()}}
   // gingham cloth
-  ctx.fillStyle=n?'#004d2e':'#008751';ctx.fillRect(0,ground,W,H-ground);const c=34;
-  for(let y=ground+c/2,r=0;y<H+c;y+=c,r++)for(let x=(r%2)*c/2;x<W+c;x+=c){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();ctx.fillStyle='#e2531d';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.fillStyle=n?'#004d2e':'#008751';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill()}
+  const ck=W+'x'+H+'x'+ground+n+dpr;if(clothKey!==ck){clothKey=ck;clothC=document.createElement('canvas');clothC.width=Math.ceil(W*dpr);clothC.height=Math.ceil((H-ground)*dpr);const q=clothC.getContext('2d');q.scale(dpr,dpr);q.translate(0,-ground);
+    q.fillStyle=n?'#004d2e':'#008751';q.fillRect(0,ground,W,H-ground);const c=34;
+    for(let y=ground+c/2,r=0;y<H+c;y+=c,r++)for(let x=(r%2)*c/2;x<W+c;x+=c){q.fillStyle='#ffd23f';q.beginPath();q.arc(x,y,12,0,7);q.fill();q.fillStyle='#e2531d';q.beginPath();q.arc(x,y,8,0,7);q.fill();q.fillStyle=n?'#004d2e':'#008751';q.beginPath();q.arc(x,y,3.5,0,7);q.fill()}}
+  ctx.drawImage(clothC,0,ground,W,H-ground);
   ctx.fillStyle='#0000002a';ctx.fillRect(0,ground,W,5);
   // owambe canopy valance
   const v=26;for(let x=0,i=0;x<W+v;x+=v,i++){ctx.fillStyle=i%2?'#ffd23f':(n?'#e9e4ff':'#fff');ctx.fillRect(x,0,v,12);ctx.beginPath();ctx.arc(x+v/2,12,v/2,0,Math.PI);ctx.fill()}}
