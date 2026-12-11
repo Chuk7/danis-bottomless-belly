@@ -536,9 +536,9 @@ function showPerk(a=A){$('perkInfo').textContent=`${a.name}'s move: ${PERKS[a.pe
 function openPick(){renderHats();showPerk();st='pick';for(const o of ['title','over','board','shareOv'])$(o).hidden=true;$('pick').hidden=false;$('nm').focus({preventScroll:true})}
 const pname=()=>{const n=$('nm').value.replace(/\s+/g,' ').trim().slice(0,16)||'Guest';try{localStorage.setItem('dbl-name',n)}catch(e){}return n};
 // Hosted build: paste your Supabase project URL and anon (public) key here. Leave empty inside Claude.
-const SUPA={url:'',key:''};
+const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
 const supaOn=()=>SUPA.url&&SUPA.key&&!(window.claude&&claude.use);
-const supa=(q,opt={})=>fetch(SUPA.url.replace(/\/$/,'')+'/rest/v1/'+q,{...opt,headers:{apikey:SUPA.key,Authorization:'Bearer '+SUPA.key,'Content-Type':'application/json',...(opt.headers||{})}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===201||r.status===204?null:r.json()});
+const supa=(q,opt={})=>fetch(SUPA.url.replace(/\/$/,'')+'/rest/v1/'+q,{...opt,headers:{apikey:SUPA.key,...(SUPA.key.startsWith('sb_')?{}:{Authorization:'Bearer '+SUPA.key}),'Content-Type':'application/json',...(opt.headers||{})}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===201||r.status===204?null:r.json()});
 let recent=[],db=null,top=[],lbState='local',myId=null;
 const localTop=()=>{try{return JSON.parse(localStorage.getItem('dbl-top')||'[]')}catch(e){return[]}};
 function weekStart(){const d=new Date(Date.now()+3600e3),day=(d.getUTCDay()+6)%7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day)-3600e3}
