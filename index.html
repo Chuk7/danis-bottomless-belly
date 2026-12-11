@@ -375,6 +375,7 @@ function update(dt){t+=dt;const s=sc();
       if(it.junk){growT=Math.max(1,growT-.12);lastJunk=it.e;hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
       else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018)*(perk('growth')?2:1));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),fm=(perk('sweettooth')&&(it.k==='puff'||it.k==='chinchin')?3:1)*(perk('spicy')&&(it.k==='suya'||it.k==='jollof')?2:1)*(perk('swallow')&&(it.k==='fufu'||it.k==='banga'||it.k==='bole')?2:1),g=it.pts*m*fm+(perk('exact')?5:0);score+=g;hunger=Math.min(100,hunger+(it.gold?40:perk('thirsty')&&it.k==='zobo'?35:perk('heavy')?13:9));
         if(perk('rainbow')&&combo>0&&combo%25===0&&!feast){feast=7;sfx.feast();say('Rainbow vibes! Owambe Mode!')}
+        if(perk('takeaway')&&eaten%15===0){score+=60;pop(px,my-80*s,'Takeaway packed! +60','#c4a659')}
         if(perk('heal')&&eaten%30===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
         pop(it.x,my-36*s,`+${g} ${it.name}`,feast?'#ff9f1a':'#2c9a4b');crumbs(px,my,6,'#ffb54a');
         if(it.gold){feast=perk('owambe')?10:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
@@ -435,11 +436,12 @@ const AV=[
  {id:'chukwudi',name:'Chukwudi',skin:'#7a4b30',hair:'fila',hc:'#2a2a32',glasses:1,outfit:'kaftan',tc:'#5a2766',c:['#6e3480','#5a2766','#c79ad3','#5a2766'],pat:'none'},
  {id:'grace',name:'Grace',skin:'#6b4028',sl:'#6b4028',hair:'bun',glasses:2,outfit:'top',neck:'strap',tc:'#1d1d24',c:['#7a1a30','#1d1d24','#9a2a44','#9a2a44'],pat:'none'},
  {id:'chuks',name:'Chuks',skin:'#6b4028',hair:'fila',hc:'#1d1d26',beard:1,outfit:'kaftan',tc:'#3a4f86',c:['#3a4fb0','#2a3a8a','#5f74d0','#2a3a8a'],pat:'none'},
+ {id:'fayfay',name:'Fayfay',skin:'#5a3520',hair:'cap',hc:'#e0c574',outfit:'gown',sl:'#1d1d22',yoke:'#1d1d22',sash:'#141418',cuff:1,c:['#e0c574','#c4a659','#6b2a14','#3a1a0c'],pat:'leaf'},
  {id:'sandi',name:'Sandi',skin:'#5e3824',hair:'long',hc:'#1d0e08',outfit:'gown',neck:'strap',c:['#e2b324','#b88a12','#f2cf55','#f2cf55'],pat:'none'},
  {id:'chetachi',name:'Chetachi',skin:'#5a3522',hair:'short',beard:1,short:1,outfit:'kaftan',emb:'#c9a24a',tc:'#16161a',c:['#1d1d22','#121216','#3a3a44','#121216'],pat:'none'},
  {id:'cherish',name:'Cherish',skin:'#5e3824',hair:'long',hc:'#2a160f',band:1,outfit:'dress',bubu:1,tights:'#16161a',sl:'#1f2a5a',c:['#1f2a5a','#141c40','#e8ecff','#ffffff'],pat:'circles'}
 ];
-const PERKS={owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 8 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
+const PERKS={takeaway:['Takeaway pack','Every 15 plates packs a takeaway: +60 bonus points.'],owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 8 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
   gele:['Gele respect','Aunty respects your gele and won\'t steal your food.'],shades:['Sharp eyes','Junk falls slower, so you see it coming.'],sweet:['Slow burner','Belly meter drains more slowly.'],
   combo:['Combo queen','Combo multiplier climbs every 4 catches, not 5.'],speed:['Quick legs','Moves 30% faster.'],lucky:['Lucky guest','Power-ups fall more often.'],
   elder:['Respect your elders','The first piece of junk each game does no damage.'],dj:['DJ\'s favourite','DJ pause lasts 10 seconds, not 5.'],magnet:['Food magnet','Nearby food drifts towards you.'],
@@ -448,7 +450,7 @@ const PERKS={owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane
   exact:['Exact catch','+5 bonus points on every catch.'],heart:['Big heart','Starts with 4 hearts instead of 3.'],growth:['Growth spurt','Grows twice as fast, so the catch zone widens sooner.'],
   rainbow:['Rainbow vibes','Every 25-catch combo starts Owambe Mode.'],glam:['Money magnet','Sprayed naira is worth double.'],swallow:['Swallow master','Fufu, starch and bole are worth double.'],
   helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly meter by a lot.'],heal:['Second wind','Every 30 plates wins back a heart.']};
-const PERK_OF={dani:'owambe',krypted:'cane',ehiz:'sleeves',jonos:'gele',atos:'shades',judith:'sweet',grace:'combo',modupe:'speed',tunecci:'lucky',
+const PERK_OF={fayfay:'takeaway',dani:'owambe',krypted:'cane',ehiz:'sleeves',jonos:'gele',atos:'shades',judith:'sweet',grace:'combo',modupe:'speed',tunecci:'lucky',
   akin:'elder',ayoola:'dj',beloved:'magnet',cherish:'sweettooth',chetachi:'heavy',chuks:'mc',chukwudi:'boss',dora:'spicy',eleojo:'cool',exact:'exact',ife:'heart',jessica:'growth',
   lillian:'rainbow',sandi:'glam',sesan:'swallow',ultimate:'helper',vicky:'thirsty',wizi:'heal'};
 for(const a of AV){a.perk=PERK_OF[a.id]||'sweet';a.tag=PERKS[a.perk][0]}
@@ -491,6 +493,7 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
     g.strokeStyle=sk;g.lineWidth=S(7);g.beginPath();g.moveTo(S(-14),hy+S(40));g.lineTo(S(lx),hy+ly);g.moveTo(S(14),hy+S(40));g.lineTo(S(rx),hy+ry);g.stroke();
     const L=m(S(-14),hy+S(40),S(lx),hy+ly,.45),R=m(S(14),hy+S(40),S(rx),hy+ry,.45);g.strokeStyle=arm;g.lineWidth=S(10);g.lineCap='butt';g.beginPath();g.moveTo(S(-14),hy+S(40));g.lineTo(L[0],L[1]);g.moveTo(S(14),hy+S(40));g.lineTo(R[0],R[1]);g.stroke();g.lineCap='round'}
   else{g.strokeStyle=arm;g.lineWidth=S(8);g.beginPath();g.moveTo(S(-14),hy+S(40));g.lineTo(S(-30),hy+ay+up*8);g.moveTo(S(14),hy+S(40));g.lineTo(S(30),hy+ay-up*8);g.stroke();}
+  if(A.cuff)for(const [d,yy] of [[-1,hy+ay+up*8],[1,hy+ay-up*8]]){const cx=d*S(30);g.fillStyle=c[0];g.beginPath();g.moveTo(cx-d*S(2),yy-S(9));g.lineTo(cx+d*S(9),yy+S(3));g.lineTo(cx-d*S(6),yy+S(5));g.closePath();g.fill();g.fillStyle=c[2];g.beginPath();g.ellipse(cx+d*S(1.5),yy-S(1),S(2.4),S(1.2),d*.6,0,7);g.fill()}
   g.fillStyle=sk;g.beginPath();g.arc(S(-30),hy+ay+up*8,S(4),0,7);g.arc(S(30),hy+ay-up*8,S(4),0,7);g.fill();
   if(A.cane){g.strokeStyle='#2a160f';g.lineWidth=S(3);g.beginPath();g.moveTo(S(31),hy+ay-up*8-S(6));g.lineTo(S(36),b-S(2));g.stroke()}
   const T=hy+S(32);
@@ -515,6 +518,8 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
   if(A.neck==='off'){g.fillStyle=sk;g.beginPath();g.ellipse(0,T+S(1),S(17),S(5),0,0,Math.PI);g.fill()}
   if(A.neck==='strap'){g.fillStyle=sk;g.beginPath();g.moveTo(S(-10),T);g.lineTo(S(10),T);g.lineTo(S(8),T+S(6));g.quadraticCurveTo(0,T+S(10),S(-8),T+S(6));g.closePath();g.fill();g.strokeStyle=c[0];g.lineWidth=S(1.6);g.beginPath();g.moveTo(S(-8),T+S(5));g.lineTo(S(-6),T-S(4));g.moveTo(S(8),T+S(5));g.lineTo(S(6),T-S(4));g.stroke()}
   if(A.puff)for(const d of [-1,1]){el(d*S(17),T+S(5),S(10),S(8),0,c[0]);el(d*S(15),T+S(3),S(4),S(3),0,'#ffffff22')}
+  if(A.yoke){const yp=new Path2D();yp.moveTo(S(-15),T);yp.lineTo(S(15),T);yp.lineTo(S(15.5),T+S(7));yp.lineTo(S(-15.5),T+S(7));yp.closePath();g.fillStyle=A.yoke;g.fill(yp);pat(g,'lace',['','',  '#8a8a92','#8a8a92'],S(-16),T,S(32),S(8),yp);g.fillStyle=A.yoke;g.fillRect(S(-1.2),T+S(6),S(2.4),S(13))}
+  if(A.sash){g.fillStyle=A.sash;g.fillRect(S(-17),T+S(24),S(34),S(6));g.fillStyle='#ffffff22';g.fillRect(S(-17),T+S(24),S(34),S(1.5))}
   if(A.emb){g.strokeStyle=A.emb;g.lineWidth=S(1.6);g.strokeRect(S(-8),T+S(6),S(16),S(30));for(let i=0;i<4;i++){g.beginPath();g.arc(0,T+S(12+i*7),S(2.2),0,7);g.stroke()}}
   if(A.beads===2){g.strokeStyle='#e0442e';g.lineWidth=S(3.2);g.setLineDash([S(2.6),S(1.6)]);for(const [w2,d2] of [[10,14],[13,24]]){g.beginPath();g.moveTo(S(-w2),hy+S(30));g.quadraticCurveTo(0,hy+S(30+d2*2),S(w2),hy+S(30));g.stroke()}g.setLineDash([])}
   if(A.beads)for(let i=-3;i<=3;i++)el(i*S(4.4),hy+S(31)-Math.abs(i)*S(1.2),S(2.6),S(2.6),0,'#e0442e');
@@ -533,7 +538,7 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
     g.beginPath();g.arc(0,hy-S(37),S(4),0,7);g.stroke();
     g.fillStyle='#e0b13a';g.beginPath();g.arc(S(-26),hy+S(8),S(2.6),0,7);g.arc(S(26),hy+S(8),S(2.6),0,7);g.fill()}
   if(hh==='fez'){g.fillStyle=A.hc;g.beginPath();g.moveTo(S(-20),hy-S(18));g.lineTo(S(-17),hy-S(42));g.quadraticCurveTo(0,hy-S(46),S(17),hy-S(42));g.lineTo(S(20),hy-S(18));g.closePath();g.fill()}
-  if(hh==='cap'){g.fillStyle=A.hc;g.beginPath();g.ellipse(0,hy-S(20),S(24),S(14),0,Math.PI,0);g.fill();g.fillRect(S(-24),hy-S(22),S(48),S(5));if(A.hc==='#c8102e'){g.fillStyle='#1d1d1d';for(let i=-2;i<=2;i++)g.fillRect(i*S(8)-S(1),hy-S(32),S(2),S(10))}}
+  if(hh==='cap'){g.fillStyle=A.hc;g.beginPath();g.ellipse(0,hy-S(20),S(24),S(14),0,Math.PI,0);g.fill();g.fillRect(S(-24),hy-S(22),S(48),S(5));if(A.cuff){g.fillStyle=c[2];for(const [qx,qy] of [[-12,-28],[2,-32],[13,-25],[-3,-24]]){g.beginPath();g.ellipse(S(qx),hy+S(qy),S(3.6),S(1.6),.6,0,7);g.fill()}}if(A.hc==='#c8102e'){g.fillStyle='#1d1d1d';for(let i=-2;i<=2;i++)g.fillRect(i*S(8)-S(1),hy-S(32),S(2),S(10))}}
   if(hh==='fila'){g.fillStyle=A.hc;g.beginPath();g.moveTo(S(-25),hy-S(12));g.quadraticCurveTo(S(-20),hy-S(36),S(4),hy-S(36));g.lineTo(S(34),hy-S(26));g.quadraticCurveTo(S(30),hy-S(16),S(25),hy-S(12));g.closePath();g.fill()}
   if(hh==='band'){g.fillStyle=A.hc;g.fillRect(S(-27),hy-S(20),S(54),S(6));for(let i=-2;i<=2;i++)el(i*S(9),hy-S(17),S(2.4),S(2.4),0,'#ffb08a')}
   if(hh==='crown'){g.fillStyle='#1a1214';g.beginPath();g.moveTo(S(-25),hy-S(14));g.quadraticCurveTo(S(-26),hy-S(46),S(-4),hy-S(56));g.quadraticCurveTo(S(22),hy-S(52),S(25),hy-S(14));g.closePath();g.fill();
