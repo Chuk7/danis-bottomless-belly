@@ -411,7 +411,7 @@ const AV=[
  {id:'atos',name:'Atos',skin:'#7a4b30',hair:'fila',hc:'#1d1d22',glasses:1,outfit:'top',c:['#5a5a64','#1d1d24','#c9c9d6','#2a2a32'],pat:'halfseq',wide:1,tc:'#4a4a54'},
  {id:'krypted',name:'Krypted',skin:'#9a6640',hair:'cap',hc:'#c8102e',glasses:1,cane:1,outfit:'top',tc:'#1d1d24',c:['#9a1424','#1d1d24','#e8b931','#ffd0d0'],pat:'isiagu'},
  {id:'wizi',name:'Wizi',skin:'#9a6640',hair:'fila',hc:'#8a2c55',glasses:1,outfit:'agbada',emb:'#e9a0c0',c:['#8a2c55','#6a1f40','#b04a78','#a03a68'],pat:'aso'},
- {id:'ife',name:'Ife',skin:'#8a5a3c',hair:'bun',beads:1,sl:'#f2b6c6',outfit:'dress',c:['#f2b6c6','#e08aa5','#ffffff','#ffffff'],pat:'lace'},
+ {id:'ife',name:'Ife',skin:'#8a5a3c',hair:'suku',hc:'#1d0e08',beads:2,sl:'#f2b6c6',outfit:'dress',c:['#f2b6c6','#e08aa5','#ffffff','#ffffff'],pat:'lace'},
  {id:'ayoola',name:'Ayoola',skin:'#6b4028',hair:'gele',hc:'#3f8f4a',outfit:'dress',c:['#3f8f4a','#2b6a35','#e8506e','#1d5a2a'],pat:'leaf'},
  {id:'tunecci',name:'Tunecci',skin:'#7a4b30',hair:'short',outfit:'kaftan',tc:'#ecebe4',c:['#f6f4ee','#ecebe4','#d9d4c4','#f6f4ee'],pat:'none'},
  {id:'vicky',name:'Vicky',skin:'#6b4028',hair:'long',hc:'#1d0e08',sl:'#6a2f96',outfit:'short',c:['#6a2f96','#4f2275','#ffd23f','#ff7aa8'],pat:'leaf'},
@@ -505,6 +505,7 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
   if(A.neck==='strap'){g.fillStyle=sk;g.beginPath();g.moveTo(S(-10),T);g.lineTo(S(10),T);g.lineTo(S(8),T+S(6));g.quadraticCurveTo(0,T+S(10),S(-8),T+S(6));g.closePath();g.fill();g.strokeStyle=c[0];g.lineWidth=S(1.6);g.beginPath();g.moveTo(S(-8),T+S(5));g.lineTo(S(-6),T-S(4));g.moveTo(S(8),T+S(5));g.lineTo(S(6),T-S(4));g.stroke()}
   if(A.puff)for(const d of [-1,1]){el(d*S(17),T+S(5),S(10),S(8),0,c[0]);el(d*S(15),T+S(3),S(4),S(3),0,'#ffffff22')}
   if(A.emb){g.strokeStyle=A.emb;g.lineWidth=S(1.6);g.strokeRect(S(-8),T+S(6),S(16),S(30));for(let i=0;i<4;i++){g.beginPath();g.arc(0,T+S(12+i*7),S(2.2),0,7);g.stroke()}}
+  if(A.beads===2){g.strokeStyle='#e0442e';g.lineWidth=S(3.2);g.setLineDash([S(2.6),S(1.6)]);for(const [w2,d2] of [[10,14],[13,24]]){g.beginPath();g.moveTo(S(-w2),hy+S(30));g.quadraticCurveTo(0,hy+S(30+d2*2),S(w2),hy+S(30));g.stroke()}g.setLineDash([])}
   if(A.beads)for(let i=-3;i<=3;i++)el(i*S(4.4),hy+S(31)-Math.abs(i)*S(1.2),S(2.6),S(2.6),0,'#e0442e');
   g.fillStyle=sk;g.fillRect(S(-5),hy+S(22),S(10),S(12));
   // hair behind the head
@@ -514,7 +515,12 @@ function drawChar(g,A,x,b,hy,s,o){const S=v=>v*s,hair=A.hc&&!['fez','cap','fila'
   if(hh==='bun')el(0,hy-S(34),S(13),S(11),0,hair);
   {const hg=g.createRadialGradient(S(-9),hy-S(10),S(4),0,hy,S(30));hg.addColorStop(0,shade(sk,1.25));hg.addColorStop(.7,sk);hg.addColorStop(1,shade(sk));el(0,hy,S(27),S(27),0,hg)}
   if(A.img){g.drawImage(A.img,S(-26),hy-S(30),S(52),S(66))}
+  else if(hh==='suku'){g.fillStyle=hair;g.beginPath();g.ellipse(0,hy-S(15),S(25.5),S(18),0,Math.PI,0);g.quadraticCurveTo(0,hy-S(24),S(-25.5),hy-S(15));g.fill()}
   else{g.fillStyle=hair;g.beginPath();g.arc(0,hy-S(6),S(27.5),Math.PI*1.08,Math.PI*1.92);g.fill()}
+  if(hh==='suku'){el(0,hy-S(36),S(7),S(6),0,hair);g.strokeStyle='#6a4028';g.lineWidth=S(1.1);g.lineCap='round';
+    for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*S(7),hy-S(21)+Math.abs(i)*S(1.2));g.quadraticCurveTo(i*S(4.5),hy-S(27),i*S(1),hy-S(34));g.stroke()}
+    g.beginPath();g.arc(0,hy-S(37),S(4),0,7);g.stroke();
+    g.fillStyle='#e0b13a';g.beginPath();g.arc(S(-26),hy+S(8),S(2.6),0,7);g.arc(S(26),hy+S(8),S(2.6),0,7);g.fill()}
   if(hh==='fez'){g.fillStyle=A.hc;g.beginPath();g.moveTo(S(-20),hy-S(18));g.lineTo(S(-17),hy-S(42));g.quadraticCurveTo(0,hy-S(46),S(17),hy-S(42));g.lineTo(S(20),hy-S(18));g.closePath();g.fill()}
   if(hh==='cap'){g.fillStyle=A.hc;g.beginPath();g.ellipse(0,hy-S(20),S(24),S(14),0,Math.PI,0);g.fill();g.fillRect(S(-24),hy-S(22),S(48),S(5));if(A.hc==='#c8102e'){g.fillStyle='#1d1d1d';for(let i=-2;i<=2;i++)g.fillRect(i*S(8)-S(1),hy-S(32),S(2),S(10))}}
   if(hh==='fila'){g.fillStyle=A.hc;g.beginPath();g.moveTo(S(-25),hy-S(12));g.quadraticCurveTo(S(-20),hy-S(36),S(4),hy-S(36));g.lineTo(S(34),hy-S(26));g.quadraticCurveTo(S(30),hy-S(16),S(25),hy-S(12));g.closePath();g.fill()}
