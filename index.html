@@ -238,16 +238,50 @@ const sfx={
 // music: 104 bpm, 16 steps per bar, A minor pentatonic
 const NT=n=>440*2**((n-69)/12);
 // One groove per round: Afrobeats (small chops), Highlife (main course), Amapiano (late-night suya)
-const TRACKS=[
+const TRACKS_A=[
  {name:'Afrobeats',bpm:104,kick:[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0],clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],bass:[45,0,0,48,0,0,50,0,52,0,0,50,0,48,0,0],
   mel:[[69,0,72,0,74,0,72,69,0,67,0,69,0,0,72,0],[74,0,76,0,74,72,0,69,0,72,0,74,0,0,0,0],[69,0,72,0,74,0,76,79,0,76,0,74,0,72,0,0],[72,0,69,0,67,0,69,0,0,0,64,0,67,0,69,0]],chords:[[57,60,64]]},
  {name:'Highlife',bpm:122,kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],clap:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],bass:[48,0,55,0,52,0,55,0,53,0,57,0,55,0,59,0],
   mel:[[76,79,84,79,76,79,84,79,77,81,84,81,77,81,84,81],[79,83,86,83,79,83,86,83,76,79,84,79,72,76,79,76],[76,79,84,79,76,79,84,79,77,81,84,81,77,81,84,81],[79,83,86,83,79,83,86,83,84,0,79,0,76,0,72,0]],chords:[[60,64,67],[65,69,72],[67,71,74],[60,64,67]],pluck:1},
  {name:'Amapiano',bpm:112,kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],bass:[0,0,0,38,0,0,38,0,0,0,41,0,0,43,0,0],
   mel:[[0,0,74,0,0,72,0,0,69,0,0,0,72,0,0,0],[0,0,74,0,0,76,0,0,74,0,0,72,0,0,0,0],[0,0,69,0,0,72,0,0,74,0,0,0,77,0,76,0],[0,0,74,0,0,72,0,0,69,0,0,67,0,0,0,0]],chords:[[50,53,57,60],[48,52,55,58]],logdrum:1}];
-const BPM=104;let STEP=60/BPM/4,trk=TRACKS[0];const setTempo=()=>{trk=TRACKS[Math.min(rnd,TRACKS.length-1)];STEP=60/trk.bpm/4};
+const TRACKS_B=[
+ {name:'Owambe Afropop',bpm:108,swing:0,
+  kick:[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0],clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],shk:[2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,2],bell:[2,0,1,0,2,0,1,1,0,2,0,1,2,0,1,0],
+  roots:[43,40,36,38],bass:[0,null,null,0,null,null,7,null,12,null,null,7,null,5,null,null],
+  chords:[[55,59,62],[52,55,59],[52,55,60],[54,57,62]],stab:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+  arp:[0,2,1,2,0,2,1,2,0,2,1,2,0,2,1,2],arpOn:[1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0],arpOct:12,
+  lead:[[79,0,81,0,83,0,0,81,79,0,76,0,79,0,0,0],[74,0,76,0,79,0,76,0,74,0,71,0,74,0,0,0],[79,0,81,0,83,0,0,81,83,0,86,0,83,81,79,0],[81,0,79,0,76,0,74,0,76,0,79,0,0,0,0,0]],leadType:'whistle',
+  tdrum:{bar:3,steps:[10,11,12,14],notes:[57,60,57,62]}},
+ {name:'Highlife Party',bpm:126,swing:0,
+  kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],clap:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],shk:[1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1],bell:[2,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0],
+  roots:[36,41,43,36],bass:[0,null,null,null,7,null,null,null,12,null,null,null,7,null,4,null],
+  chords:[[60,64,67],[60,65,69],[59,62,67],[60,64,67]],stab:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],brass:1,
+  arp:[0,1,2,3,2,1,0,1,2,3,4,3,2,1,2,3],arpOn:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],arpOct:12,arpX:1,
+  lead:[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[84,0,0,84,0,83,0,81,79,0,0,0,76,0,79,0],[81,0,0,79,0,76,0,74,72,0,0,0,0,0,0,0]],leadType:'brass',
+  tdrum:{bar:1,steps:[12,13,14,15],notes:[60,60,62,64]}},
+ {name:'Late-night Amapiano',bpm:113,swing:.12,
+  kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],shk:[1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1],bell:null,
+  roots:[38,34,31,33],log:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],logN:[0,0,0,0,0,0,7,0,0,0,5,0,0,12,0,0],
+  chords:[[62,65,69,72],[58,62,65,69],[55,58,62,65],[57,61,64,67]],pad:1,stab:[0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0],
+  lead:[[0,0,74,0,0,72,0,0,69,0,0,0,72,0,0,0],[0,0,74,0,0,77,0,0,74,0,0,72,0,0,0,0],[0,0,69,0,0,72,0,0,74,0,0,0,77,0,76,0],[0,0,74,0,0,72,0,0,69,0,0,67,0,0,0,0]],leadType:'keys'}];
+let STEP=60/104/4,trk=TRACKS_A[0],musB=null;const setTempo=()=>{const r=Math.min(rnd,2);trk=Math.random()<.5?TRACKS_A[r]:TRACKS_B[r];STEP=60/trk.bpm/4};
 let mStep=0,mNext=0,mTimer=null;
-function musicTick(){while(mNext<ac.currentTime+.12){const T=trk,i=mStep%16,bar=(mStep>>4)%4,n=mNext,o=musG;
+function musicTick(){if(!trk.roots)return musicTickA();if(!musB){musB=ac.createGain();musB.gain.value=.62;musB.connect(musG)}while(mNext<ac.currentTime+.12){const T=trk,i=mStep%16,bar=(mStep>>4)%4,o=musB,n=mNext+(i%2?T.swing*STEP:0),ch=T.chords[bar],root=T.roots[bar],intro=mStep<32;
+  if(T.kick[i]){tone(120,.2,'sine',.55,.3,n,o);hiss(.02,.08,-2000,n,o)}
+  if(T.clap[i]){hiss(.13,.22,1400,n,o);hiss(.08,.12,2500,n+.012,o)}
+  if(T.shk[i])hiss(.035,T.shk[i]>1?.11:.05,7500,n,o);
+  if(T.bell&&T.bell[i]){const f=T.bell[i]>1?1240:930;tone(f,.08,'square',.018,1,n,o);tone(f*1.5,.05,'sine',.02,1,n,o)}
+  if(feast&&i%2===0)hiss(.04,.08,9000,n+STEP/2,o);
+  if(T.bass&&T.bass[i]!=null)tone(NT(root+T.bass[i]),.26,'triangle',.26,1,n,o),tone(NT(root+T.bass[i]),.18,'sine',.2,1,n,o);
+  if(T.log&&T.log[i])tone(NT(root+12+T.logN[i]),.38,'sine',.42,.62,n,o);
+  if(T.pad&&i===0)for(const c of ch)tone(NT(c),STEP*15,'sine',.022,1,n,o),tone(NT(c+12),STEP*15,'triangle',.006,1,n,o);
+  if(T.stab[i])for(const c of ch)T.brass?(tone(NT(c),.16,'sawtooth',.018,1,n,o),tone(NT(c+12),.12,'square',.006,1,n,o)):tone(NT(c+(T.pad?12:0)),.13,'triangle',T.pad?.045:.035,1,n,o);
+  if(T.arp&&T.arpOn[i]&&!intro){const k=T.arp[i],c=ch[k%ch.length]+12*Math.floor(k/ch.length)+T.arpOct;tone(NT(c),.1,'triangle',.05,1,n,o);tone(NT(c+12),.04,'sine',.015,1,n,o);if(T.arpX&&i%4===2)tone(NT(ch[2]+T.arpOct-12),.08,'triangle',.03,1,n,o)}
+  const m=T.lead[bar][i];if(m&&mStep>=32){if(T.leadType==='whistle'){tone(NT(m),.2,'sine',.09,1.003,n,o);tone(NT(m+12),.08,'sine',.015,1,n,o)}else if(T.leadType==='brass'){tone(NT(m),.22,'sawtooth',.03,1,n,o);tone(NT(m-12),.2,'square',.012,1,n,o)}else{tone(NT(m),.5,'sine',.08,1,n,o);tone(NT(m+12),.25,'triangle',.02,1,n,o)}}
+  if(T.tdrum&&bar===T.tdrum.bar){const j=T.tdrum.steps.indexOf(i);if(j>=0)tone(NT(T.tdrum.notes[j]-12),.16,'sine',.3,1.35,n,o)}
+  mStep++;mNext+=STEP}}
+function musicTickA(){while(mNext<ac.currentTime+.12){const T=trk,i=mStep%16,bar=(mStep>>4)%4,n=mNext,o=musG;
   if(T.kick[i])tone(110,.18,'sine',.5,.35,n,o);
   if(T.clap[i])hiss(.12,.25,1500,n,o);
   hiss(.03,i%2?.09:.04,7000,n,o);if(T.logdrum&&i%2)hiss(.025,.07,5000,n+STEP/2,o);
