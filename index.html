@@ -429,7 +429,7 @@ function update(dt){t+=dt;const s=sc();
         if(perk('rainbow')&&combo>0&&combo%20===0&&!feast){feast=7;sfx.feast();say('Rainbow vibes! Owambe Mode!')}
         if(perk('takeaway')&&eaten%10===0){score+=100;pop(px,my-80*s,'Takeaway packed! +100','#c4a659')}
         if(perk('thirsty')&&it.k==='zobo'&&!zoboCD&&hearts<3){hearts++;zoboCD=60;pop(px,my-70*s,'Zobo don refresh me! +1 heart','#a0154a')}
-        if(perk('heal')&&eaten%60===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
+        if(perk('heal')&&eaten%30===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
         pop(it.x,my-36*s,`+${g} ${it.name}`,feast?'#ff9f1a':'#2c9a4b');crumbs(px,my,6,'#ffb54a');
         if(it.gold){feast=perk('owambe')?12:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
         else if(!quip&&Math.random()<.35){const L=FQ[it.k]&&Math.random()<.5?FQ[it.k]:QUIPS;say(L[Math.random()*L.length|0])}
@@ -502,7 +502,7 @@ const PERKS={takeaway:['Takeaway pack','Every 10 plates packs a takeaway: +100 b
   boss:['Party planner','Golden party pots fall much more often.'],spicy:['Pepper lover','Suya and jollof are worth 2.5 times as much.'],cool:['Cooler keeper','Mama\'s cooler lasts 12 seconds, not 5.'],
   exact:['Exact catch','+14 bonus points on every catch.'],heart:['Big heart','Starts with 4 hearts instead of 3.'],growth:['Growth spurt','Grows faster and bigger. Once big, plates are worth 40% more.'],
   rainbow:['Rainbow vibes','Every 20-catch combo starts Owambe Mode.'],glam:['Money magnet','Sprayed naira is worth triple.'],swallow:['Swallow master','Fufu, starch and bole are worth 2.5 times as much.'],
-  helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly and heals a heart, once a minute.'],heal:['Second wind','Every 60 plates wins back a heart.']};
+  helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly and heals a heart, once a minute.'],heal:['Second wind','Every 30 plates wins back a heart.']};
 const PERK_OF={fayfay:'takeaway',dani:'owambe',krypted:'cane',ehiz:'sleeves',jonos:'gele',atos:'shades',judith:'sweet',grace:'combo',modupe:'speed',tunecci:'lucky',
   akin:'elder',ayoola:'dj',beloved:'magnet',cherish:'sweettooth',chetachi:'heavy',chuks:'mc',chukwudi:'boss',dora:'spicy',eleojo:'cool',exact:'exact',ife:'heart',jessica:'growth',
   lillian:'rainbow',sandi:'glam',sesan:'swallow',ultimate:'helper',vicky:'thirsty',wizi:'heal'};
