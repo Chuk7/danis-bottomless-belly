@@ -618,10 +618,17 @@ function renderLB(){const rows=lbState==='online'?top:localTop(),ch=weekChamp();
 function submit(){const r={name:pname(),score,eaten,avatar:A.id,avatarName:A.name,at:Date.now()};myId=r.at;$('saveMsg').textContent='';
   if(score<=0){renderLB();return}
   const loc=localTop();loc.push(r);loc.sort((a,b)=>b.score-a.score);try{localStorage.setItem('dbl-top',JSON.stringify(loc.slice(0,10)))}catch(e){}
-  if(supaOn()){$('saveMsg').textContent='Saving your score...';supa('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:r.name,score:r.score,eaten:r.eaten,avatar:r.avatar,avatar_name:r.avatarName,at:r.at})}).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.';supaLoad()}).catch(e=>{$('saveMsg').textContent=`Could not save online (error ${e&&e.message||'network'}). Score kept on this device.`})}
+  if(supaOn()){$('saveMsg').textContent='Saving your score...';supa('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:r.name,score:r.score,eaten:r.eaten,avatar:r.avatar,avatar_name:r.avatarName,at:r.at})}).then(()=>{markUp(r.at);$('saveMsg').textContent='Score saved to the leaderboard.';supaLoad()}).catch(e=>{$('saveMsg').textContent=`Could not save online (error ${e&&e.message||'network'}). Score kept on this device.`})}
   else if(db&&lbState==='online'){$('saveMsg').textContent='Saving your score...';db.collection('scores').add(r).then(()=>{$('saveMsg').textContent='Score saved to the leaderboard.'}).catch(e=>{$('saveMsg').textContent=e&&e.code==='quota_exceeded'?'The leaderboard is full. Score kept on this device.':'Could not save online. Score kept on this device.'})}
   else $('saveMsg').textContent='Score saved on this device.';renderLB()}
 renderLB();
+// Upload scores saved on this device that never reached the online leaderboard (one time per score).
+const upDone=()=>{try{return JSON.parse(localStorage.getItem('dbl-up')||'[]')}catch(e){return[]}};
+function markUp(at){const u=upDone();if(!u.includes(at)){u.push(at);try{localStorage.setItem('dbl-up',JSON.stringify(u.slice(-50)))}catch(e){}}}
+function syncLocal(){if(!supaOn())return;const u=upDone(),rows=localTop().filter(r=>r&&r.score>0&&r.score<=200000&&r.at&&!u.includes(r.at));if(!rows.length)return;
+  const body=rows.map(r=>({name:(String(r.name||'Guest').trim().slice(0,16))||'Guest',score:Math.round(r.score),eaten:Math.max(0,Math.min(5000,Math.round(r.eaten||0))),avatar:String(r.avatar||'').slice(0,20),avatar_name:String(r.avatarName||'').slice(0,20),at:r.at}));
+  supa('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)}).then(()=>{rows.forEach(r=>markUp(r.at));if(typeof supaLoad==='function')supaLoad()}).catch(()=>{})}
+setTimeout(syncLocal,800);
 const TZC={'Africa/Lagos':'Nigeria','Africa/Accra':'Ghana','Africa/Abidjan':'Côte d\'Ivoire','Africa/Johannesburg':'South Africa','Africa/Nairobi':'Kenya','Africa/Cairo':'Egypt','Africa/Douala':'Cameroon',
   'Europe/London':'United Kingdom','Europe/Dublin':'Ireland','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Amsterdam':'Netherlands','Europe/Madrid':'Spain','Europe/Rome':'Italy',
   'Asia/Dubai':'UAE','Asia/Qatar':'Qatar','Asia/Riyadh':'Saudi Arabia','Asia/Kolkata':'India','Asia/Shanghai':'China','Australia/Sydney':'Australia','Australia/Melbourne':'Australia',

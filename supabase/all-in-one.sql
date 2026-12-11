@@ -43,3 +43,6 @@ create policy "read plays" on public.plays for select to anon using (true);
 create policy "add plays" on public.plays for insert to anon with check (char_length(coalesce(name,'')) <= 16);
 create policy "read events" on public.events for select to anon using (true);
 create policy "add events" on public.events for insert to anon with check (kind in ('open','start','share'));
+grant usage on schema public to anon;
+grant select, insert on public.scores, public.plays, public.events to anon;
+grant usage, select on all sequences in schema public to anon;
