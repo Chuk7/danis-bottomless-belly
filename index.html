@@ -365,7 +365,7 @@ const pick=l=>l[Math.random()*l.length|0];
 const AUNTY=['Aunty don chop am!','Aunty, na my own!','Aunty no dey play!','Aunty collect am!','Aunty dey dance AND chop!'];
 const AUNTYQ=['Aunty don land! Guard your plate!','Na Aunty Ngozi! Move!','Aunty dey dance come!','Ehn ehn, Aunty wan chop my food!'];
 const AUNTY_AV={id:'aunty',name:'Aunty',skin:'#6b4028',hair:'gele',hc:'#ffb020',outfit:'wrapper',puff:1,beads:1,c:['#d4237a','#a3185c','#ffd23f','#ffe28a'],pat:'floral'};
-function updHelper(dt,s){if(!helper){if(t>15&&(helperT-=dt)<=0){const pool=AV.filter(v=>v.id!==A.id),a=pool[Math.random()*pool.length|0],d=px<W/2?1:-1;helper={a,x:d>0?W+60*s:-60*s,t:perk('helper')?11:7,ate:0,chew:0,dir:-d};say(pick([`${a.name} don come help!`,`${a.name}, abeg help me chop!`,`See ${a.name}! Reinforcement!`]));sfx.feast()}return}
+function updHelper(dt,s){if(!helper){if(t>15&&(helperT-=dt)<=0){const pool=AV.filter(v=>v.id!==A.id),a=pool[Math.random()*pool.length|0],d=px<W/2?1:-1;helper={a,x:d>0?W+60*s:-60*s,t:perk('helper')?13:7,ate:0,chew:0,dir:-d};say(pick([`${a.name} don come help!`,`${a.name}, abeg help me chop!`,`See ${a.name}! Reinforcement!`]));sfx.feast()}return}
   helper.t-=dt;helper.chew=Math.max(0,helper.chew-dt);let tx2;
   if(helper.t>0){const tg=items.filter(it=>!it.junk&&!it.done&&!it.knock&&Math.abs(it.x-px)>70*s).sort((a,b)=>b.y-a.y)[0];tx2=tg?tg.x:(px<W/2?W*.75:W*.25)}
   else tx2=helper.x<W/2?-120*s:W+120*s;
@@ -387,23 +387,23 @@ function bestEver(){try{return Math.max(best,+localStorage.getItem('dbl-best')||
 const sc=()=>Math.min(1.25,Math.max(.75,H/720));
 
 function spawn(){const lvl=t/60,s=sc();const r=Math.random();let it;
-  const lk=perk('lucky')?1.6:1;
+  const lk=perk('lucky')?2:1;
   if(feast&&r<.35)it={cash:1,name:'Naira',pts:25};
-  else if(!feast&&r<.035*lk*(perk('boss')?2:1))it={k:'pot',name:'Party pot',gold:1,pts:50};
+  else if(!feast&&r<.035*lk*(perk('boss')?2.5:1))it={k:'pot',name:'Party pot',gold:1,pts:50};
   else if(t>6&&!cool&&!slow&&r<.035*lk+.025*lk)it=Math.random()<.5?{pw:'cool',e:'🧊',name:"Mama's cooler"}:{pw:'slow',e:'🎧',name:'DJ pause'};
-  else if(!feast&&r<.06*lk+Math.min(.3,.16+lvl*.12)){it={e:JUNK[Math.random()*JUNK.length|0],junk:1}}
+  else if(!feast&&r<.06*lk+Math.min(.3,.16+lvl*.12)*.8){it={e:JUNK[Math.random()*JUNK.length|0],junk:1}}
   else{const ks=ROUNDS[rnd].f,k=ks[Math.random()*ks.length|0],f=FOOD.find(x=>x[0]===k);it={k:f[0],name:f[1],pts:f[2]}}
-  it.sz=56*s;it.x=it.sz/2+8+Math.random()*(W-it.sz-16);it.y=-it.sz;it.vy=(150+t*2.4+Math.random()*70)*s*(it.gold||it.pw?.8:1)*(it.junk&&perk('shades')?.78:1)*(it.cash?.7:1);if(it.cash)it.sz*=.9;it.rot=Math.random()*6;it.vr=(Math.random()-.5)*3;it.sw=Math.random()*6;items.push(it)}
+  it.sz=56*s;it.x=it.sz/2+8+Math.random()*(W-it.sz-16);it.y=-it.sz;it.vy=(150+t*2.4+Math.random()*70)*s*(it.gold||it.pw?.8:1)*(it.junk&&perk('shades')?.7:1)*(it.cash?.7:1);if(it.cash)it.sz*=.9;it.rot=Math.random()*6;it.vr=(Math.random()-.5)*3;it.sw=Math.random()*6;items.push(it)}
 
 function loop(now){if(st!=='play')return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
 function update(dt){t+=dt;const s=sc();
   // move
-  const sp=W*1.5*(perk('speed')?1.3:1);if(keys.left)px-=sp*dt;if(keys.right)px+=sp*dt;
+  const sp=W*1.5*(perk('speed')?1.45:1);if(keys.left)px-=sp*dt;if(keys.right)px+=sp*dt;
   if(tx!==null)px+=(tx-px)*Math.min(1,dt*(perk('speed')?26:16));
   px=Math.min(Math.max(px,40*s*grow),W-40*s*grow);
   // timers
-  hunger-=(6+t*.07)*dt*(feast?.4:1)*(slow?.6:1)*(perk('sweet')?.85:1);caneCD=Math.max(0,caneCD-dt);safeT=Math.max(0,safeT-dt);zoboCD=Math.max(0,zoboCD-dt);
+  hunger-=(6+t*.07)*dt*(feast?.4:1)*(slow?.6:1)*(perk('sweet')?.75:1);caneCD=Math.max(0,caneCD-dt);safeT=Math.max(0,safeT-dt);zoboCD=Math.max(0,zoboCD-dt);
   const nr=ROUNDS.reduce((a,R,i)=>t>=R.at?i:a,0);if(nr!==rnd){rnd=nr;banner={s:ROUNDS[rnd].n,sub:ROUNDS[rnd].sub,t:2.6};setTempo();sfx.feast()}if(banner&&(banner.t-=dt)<=0)banner=null;if(hunger<=0){hunger=0;return end('hungry')}
   if(feast){feast-=dt;if(feast<=0){feast=0;say('Party don end? I still dey hungry.')}}
   chew=Math.max(0,chew-dt);belly=Math.max(0,belly-dt*.035);ouch=Math.max(0,ouch-dt);shake=Math.max(0,shake-dt);if(quip&&(quip.t-=dt)<=0)quip=null;
@@ -411,7 +411,7 @@ function update(dt){t+=dt;const s=sc();
   const sdt=dt*(slow?.45:1);
   updAunty(dt,s);updHelper(dt,s);
   spawnT-=sdt;if(spawnT<=0){spawn();spawnT=Math.max(.32,.9-t*.01)*(feast?.45:1)}
-  grow+=(growT-grow)*Math.min(1,dt*4);const gs=s*grow,my=mouthY(),reach=(30+(feast?18:0))*gs*(perk('sleeves')?1.3:1);
+  grow+=(growT-grow)*Math.min(1,dt*4);const gs=s*grow,my=mouthY(),reach=(30+(feast?18:0))*gs*(perk('sleeves')?1.45:1);
   for(const it of items){if(it.knock){it.x+=it.vx*dt;it.vy+=900*dt;it.y+=it.vy*dt;it.rot+=12*dt;continue}it.y+=it.vy*sdt;it.rot+=it.vr*sdt;it.x+=Math.sin(t*2+it.sw)*12*sdt;
     if(perk('magnet')&&!cool&&!it.junk&&!it.done&&!it.pw&&it.y>my-140*gs&&it.y<my&&Math.abs(it.x-px)<85*s)it.x+=(px-it.x)*Math.min(1,dt*.75);
     if(cool&&!it.junk&&!it.done&&it.y<my+20*gs){it.x+=(px-it.x)*Math.min(1,dt*4);it.y+=it.vy*sdt*.6}
@@ -419,19 +419,19 @@ function update(dt){t+=dt;const s=sc();
     if(helper&&helper.t>0&&!it.done&&!it.junk&&!it.pw&&!it.knock){const hm=ground-118*sc()*.85;if(Math.abs(it.x-helper.x)<34*sc()&&it.y>hm-34*sc()&&it.y<hm+26*sc()){it.done=1;helper.ate++;helper.chew=.35;const g=it.cash?it.pts:it.pts||10;score+=g;eaten+=it.cash?0:1;hunger=Math.min(100,hunger+(it.cash?0:6));sfx.nom(combo);pop(it.x,hm-30*sc(),`+${g} ${helper.a.name}`,'#2a7de1');crumbs(helper.x,hm,5,'#ffb54a');continue}}
     if(!it.done&&Math.abs(it.x-px)<(it.junk?(30+(feast?18:0))*s:reach)+it.sz*(it.junk?.25:.3)&&it.y>my-34*gs&&it.y<my+26*gs){it.done=1;
       if(false){}
-      if(it.pw){if(it.pw==='cool'){cool=perk('cool')?10:5;say("Mama's cooler! Everything come to me!")}else{slow=perk('dj')?10:5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
-      if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2*(perk('glam')?2:1);score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
-      if(it.junk&&perk('elder')&&!elderUsed){elderUsed=true;pop(px,my-50*s,'Respect your elders! No damage.','#6a3a1a');sfx.combo();continue}
-      if(it.junk&&perk('cane')&&!caneCD){caneCD=8;it.done=0;it.vy=-420*s;it.vx=(it.x<px?-1:1)*260*s;it.knock=1;pop(px,my-50*s,'Waka! Stick don knock am!','#6a3a1a');sfx.combo();continue}
+      if(it.pw){if(it.pw==='cool'){cool=perk('cool')?12:5;say("Mama's cooler! Everything come to me!")}else{slow=perk('dj')?12:5;say('DJ pause! Take am easy.')}sfx.feast();pop(px,my-50*s,it.name+'!','#2a7de1');continue}
+      if(it.cash){const m=Math.min(5,1+Math.floor(combo/cstep()))*2*(perk('glam')?3:1);score+=it.pts*m;cash++;sfx.nom(combo);pop(it.x,my-36*s,`+${it.pts*m} ₦ spray!`,'#1d8a3a');crumbs(px,my,6,'#7fd18b');if(!quip&&Math.random()<.3)say(pick(SPRAY));continue}
+      if(it.junk&&perk('elder')&&(elderUsed|0)<2){elderUsed=(elderUsed|0)+1;pop(px,my-50*s,'Respect your elders! No damage.','#6a3a1a');sfx.combo();continue}
+      if(it.junk&&perk('cane')&&!caneCD){caneCD=6;it.done=0;it.vy=-420*s;it.vx=(it.x<px?-1:1)*260*s;it.knock=1;pop(px,my-50*s,'Waka! Stick don knock am!','#6a3a1a');sfx.combo();continue}
       if(it.junk&&safeT>0){pop(px,my-50*s,'Still burning slow! No damage.','#6a3a1a');continue}
-      if(it.junk){if(perk('sweet'))safeT=1;growT=Math.max(1,growT-.12);lastJunk=it.e;hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
-      else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018)*(perk('growth')?2:1));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),fm=(perk('sweettooth')&&(it.k==='puff'||it.k==='chinchin')?3:1)*(perk('spicy')&&(it.k==='suya'||it.k==='jollof')?2:1)*(perk('swallow')&&(it.k==='fufu'||it.k==='banga'||it.k==='bole')?2:1)*(perk('heavy')&&it.gold?2:1),g=it.pts*m*fm+(perk('exact')?5:0);score+=g;hunger=Math.min(100,hunger+(it.gold?40:perk('thirsty')&&it.k==='zobo'?35:perk('heavy')?13:9));
-        if(perk('rainbow')&&combo>0&&combo%25===0&&!feast){feast=7;sfx.feast();say('Rainbow vibes! Owambe Mode!')}
-        if(perk('takeaway')&&eaten%15===0){score+=60;pop(px,my-80*s,'Takeaway packed! +60','#c4a659')}
+      if(it.junk){if(perk('sweet'))safeT=1.5;growT=Math.max(1,growT-.12);lastJunk=it.e;hearts--;combo=0;ouch=.6;shake=.3;sfx.bad();pop(px,my-40*s,BAD[Math.random()*BAD.length|0],'#e8473b');crumbs(px,my,8,'#777');if(hearts<=0)return end('junk')}
+      else{belly=Math.min(1,belly+(it.gold?.25:.07));if(belly>.85&&!quip&&Math.random()<.3)say(pick(['Belly don full? Lie lie!','Small space still dey!','Na food baby, e go soon digest!','This belly na bottomless!']));const g0=growT;growT=Math.min(1.6,growT+(it.gold?.1:.018)*(perk('growth')?2.5:1));if(Math.floor(growT*5)>Math.floor(g0*5)&&growT<1.6)setTimeout(()=>say(['I dey grow o!','Chop don enter body!','See as I don big!','Na food dey do am!'][Math.random()*4|0]),400);combo++;eaten++;bestCombo=Math.max(bestCombo,combo);const m=Math.min(5,1+Math.floor(combo/cstep()))*(feast?2:1),fm=(perk('sweettooth')&&(it.k==='puff'||it.k==='chinchin'||it.k==='meatpie')?3:1)*(perk('spicy')&&(it.k==='suya'||it.k==='jollof')?2.5:1)*(perk('swallow')&&(it.k==='fufu'||it.k==='banga'||it.k==='bole')?2.5:1)*(perk('heavy')&&it.gold?2:1),g=Math.round(it.pts*m*fm)+(perk('exact')?8:0);score+=g;hunger=Math.min(100,hunger+(it.gold?40:perk('thirsty')&&it.k==='zobo'?35:perk('heavy')?13:9));
+        if(perk('rainbow')&&combo>0&&combo%20===0&&!feast){feast=7;sfx.feast();say('Rainbow vibes! Owambe Mode!')}
+        if(perk('takeaway')&&eaten%12===0){score+=100;pop(px,my-80*s,'Takeaway packed! +100','#c4a659')}
         if(perk('thirsty')&&it.k==='zobo'&&!zoboCD&&hearts<3){hearts++;zoboCD=60;pop(px,my-70*s,'Zobo don refresh me! +1 heart','#a0154a')}
-        if(perk('heal')&&eaten%30===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
+        if(perk('heal')&&eaten%25===0&&hearts<3){hearts++;pop(px,my-60*s,'Second wind! +1 heart','#e8473b')}chew=.35;sfx.nom(combo);
         pop(it.x,my-36*s,`+${g} ${it.name}`,feast?'#ff9f1a':'#2c9a4b');crumbs(px,my,6,'#ffb54a');
-        if(it.gold){feast=perk('owambe')?10:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
+        if(it.gold){feast=perk('owambe')?12:7;sfx.feast();say('OWAMBE MODE! Bring everything!')}
         else if(!quip&&Math.random()<.35){const L=FQ[it.k]&&Math.random()<.5?FQ[it.k]:QUIPS;say(L[Math.random()*L.length|0])}
         else if(combo%cstep()===0)sfx.combo(),pop(px,my-70*s,'Combo x'+Math.min(5,1+Math.floor(combo/cstep())),'#ff4f8b');
         else if(Math.random()<.12&&!quip)say(YUM[Math.random()*YUM.length|0])}}
@@ -494,20 +494,20 @@ const AV=[
  {id:'chetachi',name:'Chetachi',skin:'#5a3522',hair:'short',beard:1,short:1,outfit:'kaftan',emb:'#c9a24a',tc:'#16161a',c:['#1d1d22','#121216','#3a3a44','#121216'],pat:'none'},
  {id:'cherish',name:'Cherish',skin:'#5e3824',hair:'long',hc:'#2a160f',band:1,outfit:'dress',bubu:1,tights:'#16161a',sl:'#1f2a5a',c:['#1f2a5a','#141c40','#e8ecff','#ffffff'],pat:'circles'}
 ];
-const PERKS={takeaway:['Takeaway pack','Every 15 plates packs a takeaway: +60 bonus points.'],owambe:['Owambe queen','Owambe Mode lasts 10 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 8 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
-  gele:['Gele respect','Aunty respects your gele and won\'t steal your food.'],shades:['Sharp eyes','Junk falls slower, so you see it coming.'],sweet:['Slow burner','Belly drains slowly, and after a junk hit you are safe for 1 second.'],
-  combo:['Combo queen','Combo multiplier climbs every 4 catches, not 5.'],speed:['Quick legs','Moves 30% faster.'],lucky:['Lucky guest','Power-ups fall more often.'],
-  elder:['Respect your elders','The first piece of junk each game does no damage.'],dj:['DJ\'s favourite','DJ pause lasts 10 seconds, not 5.'],magnet:['Food magnet','Nearby food drifts towards you.'],
-  sweettooth:['Sweet tooth','Puff-puff and chin chin are worth triple.'],heavy:['Big appetite','Every plate fills the belly more, and golden party pots are worth double.'],mc:['On the mic','Missing food doesn\'t break your combo. Only junk does.'],
-  boss:['Party planner','Golden party pots fall twice as often.'],spicy:['Pepper lover','Suya and jollof are worth double.'],cool:['Cooler keeper','Mama\'s cooler lasts 10 seconds, not 5.'],
-  exact:['Exact catch','+5 bonus points on every catch.'],heart:['Big heart','Starts with 4 hearts instead of 3.'],growth:['Growth spurt','Grows twice as fast, so the catch zone widens sooner.'],
-  rainbow:['Rainbow vibes','Every 25-catch combo starts Owambe Mode.'],glam:['Money magnet','Sprayed naira is worth double.'],swallow:['Swallow master','Fufu, starch and bole are worth double.'],
-  helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly and heals a heart, once a minute.'],heal:['Second wind','Every 30 plates wins back a heart.']};
+const PERKS={takeaway:['Takeaway pack','Every 12 plates packs a takeaway: +100 bonus points.'],owambe:['Owambe queen','Owambe Mode lasts 12 seconds, not 7.'],cane:['Walking stick','Knocks away one piece of junk every 6 seconds.'],sleeves:['Big sleeves','Wide sleeves catch food from further away.'],
+  gele:['Gele respect','Aunty respects your gele and won\'t steal your food.'],shades:['Sharp eyes','Junk falls much slower, so you see it coming.'],sweet:['Slow burner','Belly drains slowly, and after a junk hit you are safe for 1.5 seconds.'],
+  combo:['Combo queen','Combo multiplier climbs every 3 catches, not 5.'],speed:['Quick legs','Moves faster than everyone.'],lucky:['Lucky guest','Power-ups and party pots fall twice as often.'],
+  elder:['Respect your elders','The first two pieces of junk each game do no damage.'],dj:['DJ\'s favourite','DJ pause lasts 12 seconds, not 5.'],magnet:['Food magnet','Nearby food drifts towards you.'],
+  sweettooth:['Sweet tooth','Puff-puff, chin chin and meat pie are worth triple.'],heavy:['Big appetite','Every plate fills the belly more, and golden party pots are worth double.'],mc:['On the mic','Missing food doesn\'t break your combo. Only junk does.'],
+  boss:['Party planner','Golden party pots fall much more often.'],spicy:['Pepper lover','Suya and jollof are worth 2.5 times as much.'],cool:['Cooler keeper','Mama\'s cooler lasts 12 seconds, not 5.'],
+  exact:['Exact catch','+8 bonus points on every catch.'],heart:['Big heart','Starts with 4 hearts instead of 3.'],growth:['Growth spurt','Grows much faster, so the catch zone widens sooner.'],
+  rainbow:['Rainbow vibes','Every 20-catch combo starts Owambe Mode.'],glam:['Money magnet','Sprayed naira is worth triple.'],swallow:['Swallow master','Fufu, starch and bole are worth 2.5 times as much.'],
+  helper:['Popular guest','Friends come to help twice as often and stay longer.'],thirsty:['Zobo lover','Zobo refills the belly and heals a heart, once a minute.'],heal:['Second wind','Every 25 plates wins back a heart.']};
 const PERK_OF={fayfay:'takeaway',dani:'owambe',krypted:'cane',ehiz:'sleeves',jonos:'gele',atos:'shades',judith:'sweet',grace:'combo',modupe:'speed',tunecci:'lucky',
   akin:'elder',ayoola:'dj',beloved:'magnet',cherish:'sweettooth',chetachi:'heavy',chuks:'mc',chukwudi:'boss',dora:'spicy',eleojo:'cool',exact:'exact',ife:'heart',jessica:'growth',
   lillian:'rainbow',sandi:'glam',sesan:'swallow',ultimate:'helper',vicky:'thirsty',wizi:'heal'};
 for(const a of AV){a.perk=PERK_OF[a.id]||'sweet';a.tag=PERKS[a.perk][0]}
-const perk=k=>A.perk===k,cstep=()=>perk('combo')?4:5;
+const perk=k=>A.perk===k,cstep=()=>perk('combo')?3:5;
 for(const a of AV)if(a.face){const im=new Image();im.onload=()=>{a.img=im;window.dispatchEvent(new Event('faces'))};im.src=a.face}
 AV.sort((a,b)=>a.id==='dani'?-1:b.id==='dani'?1:a.name.localeCompare(b.name));
 let A=AV[0];
