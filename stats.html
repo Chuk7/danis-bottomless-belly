@@ -22,6 +22,10 @@ select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--g
 .tile small{color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .card{background:var(--panel);border-radius:16px;padding:16px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.aw{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px 12px}
+.aw h3{margin:0 0 6px;font-size:15px}.aw ol{list-style:none;margin:0;padding:0}
+.aw li{display:flex;gap:8px;align-items:baseline;padding:3px 0}.aw li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aw li .v{opacity:.75;font-size:13px}
 .card h2{margin:0 0 10px;font-size:18px}
 .hbar{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
 .hbar .track{height:14px}
@@ -54,6 +58,7 @@ a{color:var(--bar)}
     <select id="range"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="0">All time</option></select>
     <span class="msg" id="msg">Loading...</span></div>
   <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>🏆 Awards</h2><p class="msg" style="font-size:13px;margin:0 0 10px">Top 3 in each category for the period picked above. Guest and 🤖 under-review rounds don't count.</p><div class="awards" id="awards"></div></div>
   <div class="card"><h2>Rounds played per day</h2><div class="cols" id="daily"></div><div class="xl" id="dailyX"></div></div>
   <div class="grid2">
     <div class="card"><h2>Most picked guests</h2><div id="chars"></div></div>
@@ -123,8 +128,24 @@ function render(){const days=+$('range').value,now=Date.now(),from=days?Date.par
   hbars($('ends'),count(rows,r=>({hungry:'Belly went empty',junk:'Too much junk'})[r.ended_by]||r.ended_by));
   const pm=new Map();for(const r of rows){const k=r.player||r.name;const p=pm.get(k)||{name:r.name,n:0,best:0,plates:0,av:new Map()};p.n++;p.best=Math.max(p.best,r.score);p.plates+=r.eaten||0;p.av.set(r.avatar_name,(p.av.get(r.avatar_name)||0)+1);pm.set(k,p)}
   $('players').innerHTML=[...pm.values()].sort((a,b)=>b.n-a.n).slice(0,15).map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.n}</td><td class="n">${p.best}</td><td class="n">${p.plates}</td><td>${esc([...p.av].sort((a,b)=>b[1]-a[1])[0]?.[0]||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="msg">No rounds yet.</td></tr>';
+  try{awards(rows)}catch(e){console.error(e)}
   try{suspicious(rows,from)}catch(e){console.error(e)}
   $('msg').textContent=`${all.length} rounds recorded in total. Updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`}
+function awards(rows){
+  const ok=rows.filter(r=>r.name&&!/^guest$/i.test(r.name.trim())&&r.device!=='bot'&&!(r.os==='Linux'&&r.device&&r.device!=='computer')&&!(r.hits===0&&r.secs>=180));
+  const by=new Map();for(const r of ok){const k=r.name.trim().toLowerCase(),p=by.get(k)||{name:r.name.trim(),best:0,bestAv:'',plates:0,combo:0,secs:0,n:0,days:new Set(),avs:new Set()};
+    if(r.score>p.best){p.best=r.score;p.bestAv=r.avatar_name||''}p.plates+=r.eaten||0;p.combo=Math.max(p.combo,r.best_combo||0);p.secs=Math.max(p.secs,r.secs||0);p.n++;p.days.add(lagosDay(r.at));if(r.avatar_name)p.avs.add(r.avatar_name);by.set(k,p)}
+  const ps=[...by.values()],fmtT=s=>`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`;
+  const cats=[[`🏆 Top score`,p=>p.best,p=>p.best.toLocaleString()],
+    ['🍽️ Most plates chopped',p=>p.plates,p=>`${p.plates.toLocaleString()} plates`],
+    ['🔥 Longest combo',p=>p.combo,p=>`${p.combo} in a row`],
+    ['⏱️ Longest round',p=>p.secs,p=>fmtT(p.secs)],
+    ['🎮 Most rounds played',p=>p.n,p=>`${p.n} rounds`],
+    ['📅 Most loyal guest',p=>p.days.size,p=>`${p.days.size} day${p.days.size===1?'':'s'}`],
+    ['🎭 Tried the most guests',p=>p.avs.size,p=>`${p.avs.size} of 28`]];
+  const M=['🥇','🥈','🥉'];
+  $('awards').innerHTML=cats.map(([t,f,lab])=>{const top=ps.filter(p=>f(p)>0).sort((a,b)=>f(b)-f(a)).slice(0,3);
+    return `<div class="aw"><h3>${t}</h3><ol>${top.map((p,i)=>`<li><span>${M[i]}</span><span>${esc(p.name)}</span><span class="v">${esc(lab(p))}</span></li>`).join('')||'<li class="msg">No one yet.</li>'}</ol></div>`}).join('')}
 const SIGNS=[['bot','Computer posing as a phone or tablet, or an automation tool'],['pps','Scores points far faster than anyone else'],['surv','Touched no junk at all in a 3+ minute round (older rounds: survived 4+ minutes without junk ending it)'],['jump','Best score more than doubled in one go'],['newrec','Top-10 score within the device\'s first 3 rounds'],['gh','Came from the GitHub code page'],['rapid','Instant restarts, one round straight after another']];
 const SHORT={bot:'🤖 Bot device',pps:'⚡ Too fast',surv:'🛡️ Never hit',jump:'📈 Sudden jump',newrec:'🆕 Instant record',gh:'💻 From GitHub',rapid:'🔁 Instant restarts'};
 const lagosTime=ms=>new Date(ms+3600e3).toISOString().slice(5,16).replace('T',' ');
